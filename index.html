@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بِذْرة تنمو على طاولتك | الواقع المعزز</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+:root{--leaf:#3f8f4f;--leaf2:#e6f3e2;--soil:#7a4a2a;--sun:#f2b705;--coral:#e8664a;--ink:#23301f;--bg:#fbfaf3;--card:#fff;--line:#dfe6d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+h1,h2,h3{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;line-height:1.3;margin:.2em 0}
+header{background:linear-gradient(160deg,#2f7a40,#3f8f4f 60%,#6fb35a);color:#fff;padding:22px 18px 28px;text-align:center}
+header p{margin:.3em auto;max-width:640px;opacity:.95}
+.goal{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 14px;margin:12px auto 0;max-width:680px;font-size:.95rem}
+main{max-width:920px;margin:0 auto;padding:16px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0;box-shadow:0 2px 0 #e9eee2}
+.step{display:inline-block;background:var(--sun);color:#3b2a00;border-radius:999px;padding:2px 12px;font-weight:700;font-size:.85rem}
+model-viewer{width:100%;height:58vh;min-height:340px;background:radial-gradient(circle at 50% 40%,#fff,#eef5e8);border-radius:16px;--poster-color:transparent}
+.arbtn{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:var(--coral);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:700 1rem Tajawal;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.stages{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.stages button,.btn{font:700 .95rem Tajawal;border:2px solid var(--leaf);background:#fff;color:var(--leaf);border-radius:12px;padding:6px 12px;cursor:pointer}
+.stages button.on,.btn.main{background:var(--leaf);color:#fff}
+input[type=range]{width:100%;accent-color:var(--leaf)}
+.say{background:var(--leaf2);border-radius:12px;padding:10px 14px;min-height:52px}
+.hot{width:30px;height:30px;border-radius:50%;border:3px solid #fff;background:var(--coral);color:#fff;font:700 14px Tajawal;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;display:none}
+.showhot .hot{display:block}
+.hot.picked{background:var(--sun);color:#3b2a00}
+.bee{position:absolute;top:10px;right:10px;background:#fff;border-radius:12px;padding:6px 10px;font-weight:700;border:2px solid var(--sun);display:none}
+.bee.on{display:block}
+.order{display:flex;flex-wrap:wrap;gap:8px;min-height:70px;padding:8px;border:2px dashed var(--line);border-radius:14px;touch-action:none}
+.card{background:#fff;border:2px solid var(--leaf);border-radius:12px;padding:8px 12px;font-weight:700;cursor:grab;user-select:none;touch-action:none}
+.card.drag{opacity:.6;transform:scale(1.05)}
+.card.ok{border-color:#2e9e4b;background:#e7f7ea}.card.no{border-color:var(--coral);background:#fde9e4}
+.q{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.q .opts{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.q button{font:500 1rem Tajawal;text-align:right;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer}
+.q button.right{border-color:#2e9e4b;background:#e7f7ea}.q button.wrong{border-color:var(--coral);background:#fde9e4}
+.fb{font-size:.92rem;margin-top:6px}
+.result{display:none;text-align:center;border-radius:16px;padding:16px;margin-top:10px}
+.result.pass{display:block;background:#e7f7ea;border:2px solid #2e9e4b}.result.fail{display:block;background:#fff4e0;border:2px solid var(--sun)}
+.links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.links a{text-decoration:none}
+details{background:#f6f8f1;border-radius:12px;padding:8px 12px}
+footer{text-align:center;font-size:.85rem;color:#6a7a62;padding:20px}
+.mute{color:#6a7a62;font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+<h1>🌱 بِذْرة تنمو على طاولتك</h1>
+<p>الواجهة الموضوعية للدرس «دورات حياة النباتات» — الصف الثالث الابتدائي</p>
+<div class="goal"><b>هدفي:</b> أن أفسّر دور التلقيح في تكوين البذور، وأرتّب مراحل دورة حياة نبات زهري ترتيبًا صحيحًا مستعينًا بنموذج ثلاثي الأبعاد، بدقة لا تقل عن 8 من 10.</div>
+</header>
+<main>
+
+<section>
+<span class="step">١ — شاهِد</span>
+<h2>ازرع بِذْرة على طاولتك</h2>
+<p class="mute">حرّك المزلاج لترى البذرة تكبر. على الجوال اضغط «اعرضها على طاولتي» ثم وجّه الكاميرا إلى سطح الطاولة.</p>
+<div style="position:relative">
+<model-viewer id="mv" src="seed.glb" alt="نموذج ثلاثي الأبعاد لنبات في أصيص" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1" exposure="1.05" camera-orbit="30deg 70deg 2.2m">
+  <button slot="ar-button" class="arbtn">📱 اعرضها على طاولتي</button>
+  <button class="hot" slot="hotspot-petal" data-position="0.27 0.81 0" data-normal="0 1 0" data-part="petal">١</button>
+  <button class="hot" slot="hotspot-stamen" data-position="0.06 0.91 0" data-normal="0 1 0" data-part="stamen">٢</button>
+  <button class="hot" slot="hotspot-pistil" data-position="0 0.96 0" data-normal="0 1 0" data-part="pistil">٣</button>
+</model-viewer>
+<div class="bee" id="bee">🐝 أحمل حبوب اللقاح… الآن المس المِدَقّة (٣)</div>
+</div>
+<input type="range" id="slider" min="0" max="5" step="1" value="0" aria-label="مرحلة النمو">
+<div class="stages" id="stages"></div>
+<div class="say" id="say"></div>
+<button class="btn" id="listen" type="button">🔊 استمع</button>
+</section>
+
+<section>
+<span class="step">٢ — المس واكتشف</span>
+<h2>أجزاء الزهرة ورحلة حبّة اللقاح</h2>
+<p>انتقل إلى مرحلة <b>الزهرة</b>، ثم المس الأرقام على النموذج لتتعرف على الأجزاء.</p>
+<p><b>تحدّي النحلة:</b> المس <b>السداة (٢)</b> لتأخذ حبوب اللقاح، ثم المس <b>المدقة (٣)</b>. ماذا سيحدث للزهرة؟</p>
+<button class="btn main" id="goFlower" type="button">🌸 اذهب إلى مرحلة الزهرة</button>
+<div class="say" id="partSay" style="margin-top:10px">لم تلمس أي جزء بعد.</div>
+</section>
+
+<section>
+<span class="step">٣ — رتّب</span>
+<h2>رتّب دورة الحياة</h2>
+<p class="mute">اسحب البطاقات لترتيبها من البداية (يمين) إلى النهاية (يسار). تذكّر: الدورة لا تنتهي، فالبذور الجديدة تبدأ من جديد!</p>
+<div class="order" id="order"></div>
+<div style="margin-top:8px"><button class="btn main" id="checkOrder" type="button">تحقّق من ترتيبي</button> <span id="orderMsg"></span></div>
+</section>
+
+<section>
+<span class="step">٤ — قيّم نفسك</span>
+<h2>اختبار «هل نضجت ثماري؟»</h2>
+<p class="mute">10 أسئلة. تحتاج 8 إجابات صحيحة على الأقل.</p>
+<div id="quiz"></div>
+<button class="btn main" id="finish" type="button">أظهر نتيجتي</button>
+<div class="result" id="result"></div>
+</section>
+
+<section>
+<details>
+<summary><b>للمعلم: دور المعلم والتلميذ وTPACK</b></summary>
+<p><b>دور المعلم:</b> ميسّر يعرض النموذج على الشاشة أولًا، ثم يتجوّل بين المجموعات ويطرح أسئلة «لماذا؟» عند كل مرحلة.<br>
+<b>دور التلميذ:</b> مستكشف يضع النبتة على طاولته بالواقع المعزز، ويجرّب التلقيح بنفسه، ويرتّب المراحل ويقيّم نفسه.<br>
+<b>الاستراتيجية:</b> التعلّم بالاستقصاء الموجّه (لاحظ ← جرّب ← فسّر).<br>
+<b>TPACK:</b> المحتوى: مراحل دورة حياة النبات الزهري والتلقيح. التربية: استقصاء موجّه وتقويم ذاتي فوري. التقنية: نموذج ثلاثي الأبعاد بالواقع المعزز يجعل المراحل التي تستغرق أسابيع مرئية في دقائق، ويتيح لمس أجزاء الزهرة الدقيقة.</p>
+</details>
+</section>
+</main>
+<footer>من إعداد: يوسف سلامه كليب — TCIT419 تكنولوجيا التعليم الإبداعية — النماذج ثلاثية الأبعاد مصمّمة خصيصًا لهذا الدرس</footer>
+
+<script>
+const SITE='https://claude.ai/artifact/BzqBXShYn5kQP4vqty53ud';
+const ST=[
+ {f:'seed',n:'البذرة',t:'هذه بذرة صغيرة. في داخلها نبات صغير وغذاء يكفيه حتى يبدأ النمو.'},
+ {f:'sprout',n:'الإنبات',t:'شربت البذرة الماء فانتفخت، ونزل منها جذر إلى التربة وخرجت ساق صغيرة إلى الأعلى. هذا هو الإنبات.'},
+ {f:'young',n:'البادرة',t:'صارت النبتة بادرة لها ساق وأوراق خضراء تصنع غذاءها من ضوء الشمس.'},
+ {f:'flower',n:'الزهرة',t:'كبر النبات وأصبح نباتًا بالغًا يحمل زهرة. الزهرة هي الجزء الذي يصنع البذور.'},
+ {f:'fruit',n:'الثمرة',t:'بعد التلقيح ذبلت بتلات الزهرة وتكوّنت ثمرة. الثمرة تحمي البذور التي بداخلها.'},
+ {f:'newseeds',n:'بذور جديدة',t:'نضجت الثمرة وخرجت منها بذور جديدة. كل بذرة تستطيع أن تبدأ الدورة من جديد!'}];
+const mv=document.getElementById('mv'),sl=document.getElementById('slider'),say=document.getElementById('say'),stg=document.getElementById('stages');
+let cur=0,pollen=false;
+ST.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+s.n;b.onclick=()=>setStage(i);stg.appendChild(b)});
+function tone(f,d=.15){try{const a=window.__ac||(window.__ac=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function setStage(i){cur=i;sl.value=i;mv.src=''+ST[i].f+'.glb';say.innerHTML='<b>'+ST[i].n+':</b> '+ST[i].t;
+ [...stg.children].forEach((b,k)=>b.classList.toggle('on',k===i));mv.classList.toggle('showhot',i===3);tone(330+i*60)}
+sl.oninput=()=>setStage(+sl.value);
+document.getElementById('listen').onclick=()=>speak(say.textContent);
+document.getElementById('goFlower').onclick=()=>{setStage(3);mv.scrollIntoView({behavior:'smooth',block:'center'})};
+const PARTS={petal:'<b>البتلة:</b> أوراق ملوّنة جميلة تجذب النحل والفراشات إلى الزهرة.',
+ stamen:'<b>السداة:</b> الجزء الذي يصنع <b>حبوب اللقاح</b> الصفراء. 🐝 أخذت النحلة حبوب اللقاح! الآن المس المدقة (٣).',
+ pistil:'<b>المدقة:</b> في وسط الزهرة، وفي أسفلها تتكوّن البذور.'};
+const partSay=document.getElementById('partSay'),bee=document.getElementById('bee');
+document.querySelectorAll('.hot').forEach(h=>h.addEventListener('click',e=>{e.stopPropagation();const p=h.dataset.part;
+ if(p==='stamen'){pollen=true;bee.classList.add('on');h.classList.add('picked');tone(660)}
+ if(p==='pistil'&&pollen){pollen=false;bee.classList.remove('on');
+   partSay.innerHTML=PARTS.pistil+'<br>✨ <b>أحسنت! حدث التلقيح:</b> انتقلت حبوب اللقاح من السداة إلى المدقة، فبدأت البذور تتكوّن وتحوّلت الزهرة إلى <b>ثمرة</b>. بدون تلقيح لا تتكوّن بذور!';
+   tone(523);setTimeout(()=>tone(784,.3),160);setTimeout(()=>setStage(4),1400);speak('أحسنت! حدث التلقيح، فتكوّنت الثمرة والبذور');return}
+ partSay.innerHTML=PARTS[p]+(p==='pistil'?'<br>💡 خذ حبوب اللقاح من السداة (٢) أولًا.':'');speak(partSay.textContent)}));
+
+/* ترتيب المراحل بالسحب */
+const order=document.getElementById('order');
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildOrder(){order.innerHTML='';let idx=shuffle([0,1,2,3,4,5]);if(idx.join()==='0,1,2,3,4,5')idx.reverse();
+ idx.forEach(i=>{const c=document.createElement('div');c.className='card';c.dataset.i=i;c.textContent=ST[i].n;order.appendChild(c)})}
+buildOrder();
+let dragEl=null;
+order.addEventListener('pointerdown',e=>{const c=e.target.closest('.card');if(!c)return;dragEl=c;c.classList.add('drag');c.setPointerCapture(e.pointerId);order.querySelectorAll('.card').forEach(x=>x.classList.remove('ok','no'))});
+order.addEventListener('pointermove',e=>{if(!dragEl)return;const over=document.elementFromPoint(e.clientX,e.clientY);const t=over&&over.closest('.card');
+ if(t&&t!==dragEl&&t.parentNode===order){const r=t.getBoundingClientRect();const before=(e.clientX>r.left+r.width/2);order.insertBefore(dragEl,before?t:t.nextSibling)}});
+['pointerup','pointercancel'].forEach(ev=>order.addEventListener(ev,()=>{if(dragEl){dragEl.classList.remove('drag');dragEl=null;tone(440,.08)}}));
+document.getElementById('checkOrder').onclick=()=>{let ok=0;[...order.children].forEach((c,k)=>{const g=+c.dataset.i===k;c.classList.add(g?'ok':'no');ok+=g});
+ const m=document.getElementById('orderMsg');m.textContent=ok===6?'🎉 ممتاز! رتّبت الدورة كاملة.':'رتّبت '+ok+' من 6 في مكانها. البطاقات الحمراء تحتاج إلى تغيير مكان. فكّر: ماذا يحدث قبل الزهرة؟';tone(ok===6?784:220,.25)};
+
+/* الاختبار */
+const Q=[
+ ['ما أول مرحلة في دورة حياة النبات الزهري؟',['البذرة','الثمرة','الزهرة'],0,'الدورة تبدأ بالبذرة التي تنبت.'],
+ ['ماذا نسمّي خروج الجذر والساق الصغيرة من البذرة؟',['التلقيح','الإنبات','الذبول'],1,'الإنبات هو بداية نمو البذرة.'],
+ ['أي جزء من الزهرة يصنع حبوب اللقاح؟',['البتلة','المدقة','السداة'],2,'السداة تصنع حبوب اللقاح.'],
+ ['التلقيح هو انتقال حبوب اللقاح من ...',['السداة إلى المدقة','الجذر إلى الساق','الورقة إلى الثمرة'],0,'تنتقل حبوب اللقاح من السداة إلى المدقة.'],
+ ['لماذا تزور النحلة الزهرة وتساعد في التلقيح؟',['لأنها تأكل الأوراق','لأن البتلات الملوّنة والرحيق يجذبانها','لأنها تحفر في التربة'],1,'الألوان والرحيق تجذب النحل فينقل حبوب اللقاح.'],
+ ['ماذا يحدث للزهرة إذا لم يحدث التلقيح؟',['تتكوّن بذور أكثر','لا تتكوّن بذور جديدة','تصبح جذرًا'],1,'بدون تلقيح لا تتكوّن بذور، لذلك التلقيح ضروري.'],
+ ['ما الذي يتكوّن من الزهرة بعد التلقيح؟',['الثمرة وبداخلها البذور','البادرة','الجذر'],0,'الزهرة تتحوّل إلى ثمرة تحمي البذور.'],
+ ['أي ترتيب صحيح؟',['زهرة ← بذرة ← بادرة ← ثمرة','بذرة ← بادرة ← زهرة ← ثمرة','ثمرة ← بادرة ← زهرة ← بذرة'],1,'بذرة ثم بادرة ثم نبات بالغ يزهر ثم ثمرة.'],
+ ['لماذا نقول إن دورة حياة النبات «دورة»؟',['لأن النبات يدور حول نفسه','لأن البذور الجديدة تبدأ الدورة من جديد','لأن الأوراق مستديرة'],1,'الثمرة تعطي بذورًا جديدة تنبت فتتكرر الدورة.'],
+ ['زرعت فاطمة بذرة ولم تسقها أبدًا. ماذا تتوقع؟',['لن تنبت البذرة','ستصبح ثمرة فورًا','ستنمو أسرع'],0,'البذرة تحتاج إلى الماء لتنبت.']];
+const qz=document.getElementById('quiz');const ans={};
+Q.forEach((q,i)=>{const d=document.createElement('div');d.className='q';
+ d.innerHTML='<b>'+(i+1)+'. '+q[0]+'</b><div class="opts"></div><div class="fb"></div>';
+ q[1].forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.textContent=o;b.onclick=()=>{if(i in ans)return;ans[i]=k;
+   const ok=k===q[2];b.classList.add(ok?'right':'wrong');if(!ok)d.querySelectorAll('button')[q[2]].classList.add('right');
+   d.querySelector('.fb').innerHTML=(ok?'✅ صحيح! ':'❌ ليس تمامًا. ')+q[3];tone(ok?660:200)};d.querySelector('.opts').appendChild(b)});
+ qz.appendChild(d)});
+document.getElementById('finish').onclick=()=>{const r=document.getElementById('result');const n=Object.keys(ans).length;
+ if(n<Q.length){r.className='result fail';r.innerHTML='أجب عن جميع الأسئلة أولًا ('+n+' من '+Q.length+').';return}
+ const s=Q.reduce((a,q,i)=>a+(ans[i]===q[2]),0);try{localStorage.setItem('bedhra-hadaf',s)}catch(e){}
+ if(s>=8){r.className='result pass';r.innerHTML='<h3>🌳 نضجت ثمارك! '+s+' / 10</h3><p>حققت الهدف. أنت تعرف كيف يصنع التلقيح البذور، وكيف تدور دورة الحياة.</p><div class="links"><a class="btn main" href="'+SITE+'">🏡 العودة إلى حديقة بِذْرة</a><a class="btn" href="'+SITE+'#thimar">🌴 تحدّي حوض الثمار</a></div>'}
+ else{r.className='result fail';r.innerHTML='<h3>🌿 نبتتك ما زالت تنمو: '+s+' / 10</h3><p>راجع الأسئلة الحمراء، ثم جرّب تحدّي النحلة مرة أخرى.</p><div class="links"><button class="btn main" type="button" onclick="location.reload()">أعد المحاولة</button><a class="btn" href="'+SITE+'#baraem">🌱 راجع في حوض البراعم</a><a class="btn" href="'+SITE+'#bothoor">🌰 راجع في حوض البذور</a></div>'}
+ tone(s>=8?784:330,.35);r.scrollIntoView({behavior:'smooth'})};
+setStage(0);
+</script>
+</body>
+</html>
