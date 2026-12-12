@@ -126,13 +126,12 @@ const mv=document.getElementById('mv'),sl=document.getElementById('slider'),say=
 let cur=0,pollen=false;
 ST.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+s.n;b.onclick=()=>setStage(i);stg.appendChild(b)});
 function tone(f,d=.15){try{const a=window.__ac||(window.__ac=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
-let VOICE=null;function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));const pref=[/natural|online|neural/i,/google/i,/hamed|zariyah|shakir|salma|majed|maged|ماجد/i];for(const r of pref){const f=v.find(x=>r.test(x.name));if(f)return f}return v[0]||null}
-try{speechSynthesis.onvoiceschanged=()=>{VOICE=pickVoice()};VOICE=pickVoice()}catch(e){}
-function speak(t){try{speechSynthesis.cancel();const parts=t.replace(/[🐝✨💡🌱🌸]/gu,'').split(/(?<=[.!؟،:])\s+/).filter(x=>x.trim());parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang='ar-SA';if(VOICE)u.voice=VOICE;u.rate=1;u.pitch=1;speechSynthesis.speak(u)})}catch(e){}}
+const AUD=new Audio();function play(f){try{AUD.pause();AUD.src=f;AUD.currentTime=0;AUD.play()}catch(e){}}
+function speak(t){play('stage-'+ST[cur].f+'.mp3')}
 function setStage(i){cur=i;sl.value=i;mv.src=''+ST[i].f+'.glb';say.innerHTML='<b>'+ST[i].n+':</b> '+ST[i].t;
  [...stg.children].forEach((b,k)=>b.classList.toggle('on',k===i));mv.classList.toggle('showhot',i===3);tone(330+i*60)}
 sl.oninput=()=>setStage(+sl.value);
-document.getElementById('listen').onclick=()=>speak(say.textContent);
+document.getElementById('listen').onclick=()=>play('stage-'+ST[cur].f+'.mp3');
 document.getElementById('goFlower').onclick=()=>{setStage(3);mv.scrollIntoView({behavior:'smooth',block:'center'})};
 const PARTS={petal:'<b>البتلة:</b> أوراق ملوّنة جميلة تجذب النحل والفراشات إلى الزهرة.',
  stamen:'<b>السداة:</b> الجزء الذي يصنع <b>حبوب اللقاح</b> الصفراء. 🐝 أخذت النحلة حبوب اللقاح! الآن المس المدقة (٣).',
@@ -142,8 +141,8 @@ document.querySelectorAll('.hot').forEach(h=>h.addEventListener('click',e=>{e.st
  if(p==='stamen'){pollen=true;bee.classList.add('on');h.classList.add('picked');tone(660)}
  if(p==='pistil'&&pollen){pollen=false;bee.classList.remove('on');
    partSay.innerHTML=PARTS.pistil+'<br>✨ <b>أحسنت! حدث التلقيح:</b> انتقلت حبوب اللقاح من السداة إلى المدقة، فبدأت البذور تتكوّن وتحوّلت الزهرة إلى <b>ثمرة</b>. بدون تلقيح لا تتكوّن بذور!';
-   tone(523);setTimeout(()=>tone(784,.3),160);setTimeout(()=>setStage(4),1400);speak('أحسنت! حدث التلقيح، فتكوّنت الثمرة والبذور');return}
- partSay.innerHTML=PARTS[p]+(p==='pistil'?'<br>💡 خذ حبوب اللقاح من السداة (٢) أولًا.':'');speak(partSay.textContent)}));
+   tone(523);setTimeout(()=>tone(784,.3),160);setTimeout(()=>setStage(4),1400);play('success.mp3');return}
+ partSay.innerHTML=PARTS[p]+(p==='pistil'?'<br>💡 خذ حبوب اللقاح من السداة (٢) أولًا.':'')}));
 
 /* ترتيب المراحل بالسحب */
 const order=document.getElementById('order');
