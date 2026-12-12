@@ -61,11 +61,11 @@ footer{text-align:center;font-size:.85rem;color:#6a7a62;padding:20px}
 <h2>ازرع بِذْرة على طاولتك</h2>
 <p class="mute">حرّك المزلاج لترى البذرة تكبر. على الجوال اضغط «اعرضها على طاولتي» ثم وجّه الكاميرا إلى سطح الطاولة.</p>
 <div style="position:relative">
-<model-viewer id="mv" src="seed.glb" alt="نموذج ثلاثي الأبعاد لنبات في أصيص" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1" exposure="1.05" camera-orbit="30deg 70deg 2.2m">
+<model-viewer id="mv" src="seed.glb" alt="نموذج ثلاثي الأبعاد لنبات في أصيص" ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1" exposure="1.05" camera-orbit="25deg 65deg auto" tone-mapping="neutral">
   <button slot="ar-button" class="arbtn">📱 اعرضها على طاولتي</button>
-  <button class="hot" slot="hotspot-petal" data-position="0.27 0.81 0" data-normal="0 1 0" data-part="petal">١</button>
-  <button class="hot" slot="hotspot-stamen" data-position="0.06 0.91 0" data-normal="0 1 0" data-part="stamen">٢</button>
-  <button class="hot" slot="hotspot-pistil" data-position="0 0.96 0" data-normal="0 1 0" data-part="pistil">٣</button>
+  <button class="hot" slot="hotspot-petal" data-position="0.126 0.384 0" data-normal="0 1 0" data-part="petal">١</button>
+  <button class="hot" slot="hotspot-stamen" data-position="0.051 0.441 0.018" data-normal="0 1 0" data-part="stamen">٢</button>
+  <button class="hot" slot="hotspot-pistil" data-position="0.018 0.458 0" data-normal="0 1 0" data-part="pistil">٣</button>
 </model-viewer>
 <div class="bee" id="bee">🐝 أحمل حبوب اللقاح… الآن المس المِدَقّة (٣)</div>
 </div>
@@ -126,7 +126,9 @@ const mv=document.getElementById('mv'),sl=document.getElementById('slider'),say=
 let cur=0,pollen=false;
 ST.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+s.n;b.onclick=()=>setStage(i);stg.appendChild(b)});
 function tone(f,d=.15){try{const a=window.__ac||(window.__ac=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.setValueAtTime(.15,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
-function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+let VOICE=null;function pickVoice(){const v=speechSynthesis.getVoices().filter(x=>/^ar/i.test(x.lang));const pref=[/natural|online|neural/i,/google/i,/hamed|zariyah|shakir|salma|majed|maged|ماجد/i];for(const r of pref){const f=v.find(x=>r.test(x.name));if(f)return f}return v[0]||null}
+try{speechSynthesis.onvoiceschanged=()=>{VOICE=pickVoice()};VOICE=pickVoice()}catch(e){}
+function speak(t){try{speechSynthesis.cancel();const parts=t.replace(/[🐝✨💡🌱🌸]/gu,'').split(/(?<=[.!؟،:])\s+/).filter(x=>x.trim());parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang='ar-SA';if(VOICE)u.voice=VOICE;u.rate=1;u.pitch=1;speechSynthesis.speak(u)})}catch(e){}}
 function setStage(i){cur=i;sl.value=i;mv.src=''+ST[i].f+'.glb';say.innerHTML='<b>'+ST[i].n+':</b> '+ST[i].t;
  [...stg.children].forEach((b,k)=>b.classList.toggle('on',k===i));mv.classList.toggle('showhot',i===3);tone(330+i*60)}
 sl.oninput=()=>setStage(+sl.value);
