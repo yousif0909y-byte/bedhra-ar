@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>حديقة بِذْرة 360° – تجربة غامرة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<style>
+:root{--g:#2f6b3a;--y:#f2b705;--r:#d4587a;--cream:#fffaf0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"IBM Plex Sans Arabic",sans-serif;color:#1e2a1f;touch-action:none}
+#c{position:fixed;inset:0;cursor:grab}#c:active{cursor:grabbing}
+.top{position:fixed;top:10px;right:10px;left:10px;display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
+.pill{pointer-events:auto;background:rgba(255,250,240,.94);border-radius:999px;padding:7px 14px;font-weight:600;box-shadow:0 3px 10px #0003;font-size:15px}
+.title{font-family:Changa;font-weight:800;color:var(--g)}
+.btn{pointer-events:auto;border:0;background:var(--g);color:#fff;font:600 15px "IBM Plex Sans Arabic";padding:8px 14px;border-radius:999px;cursor:pointer;box-shadow:0 3px 10px #0004}
+.btn.y{background:var(--y);color:#2a2000}.btn.ghost{background:rgba(255,250,240,.94);color:var(--g)}
+.sp{flex:1}
+#prog{display:flex;gap:4px}#prog i{width:14px;height:14px;border-radius:50%;background:#ccc;display:inline-block;transition:.3s}#prog i.on{background:var(--y);box-shadow:0 0 8px var(--y)}
+.hs{position:fixed;z-index:3;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:rgba(47,107,58,.85);color:#fff;font:800 20px Changa;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 0 rgba(242,183,5,.8);animation:pulse 1.8s infinite;user-select:none}
+.hs.seen{background:rgba(242,183,5,.95);color:#2a2000;animation:none}
+.hs.bee{background:rgba(212,88,122,.9);font-size:22px}
+.hs.ok{background:#2e9e4f;animation:none}.hs.bad{animation:shake .4s}
+.hs[hidden]{display:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,183,5,.8)}70%{box-shadow:0 0 0 16px rgba(242,183,5,0)}100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}}
+@keyframes shake{25%{transform:translate(-56%,-50%)}75%{transform:translate(-44%,-50%)}}
+.card{position:fixed;z-index:8;bottom:14px;left:50%;transform:translate(-50%,130%);width:min(94vw,460px);background:var(--cream);border-radius:22px;padding:16px 18px;box-shadow:0 10px 30px #0006;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.card.show{transform:translate(-50%,0)}
+.card h2{margin:0 0 6px;font-family:Changa;color:var(--g);font-size:22px}
+.card p{margin:0 0 10px;line-height:1.7;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.opt{flex:1 1 45%;border:2px solid #d9cfb5;background:#fff;border-radius:14px;padding:9px;font:600 15px "IBM Plex Sans Arabic";cursor:pointer}
+.opt.right{border-color:#2e9e4f;background:#e4f6e8}.opt.wrong{border-color:#d33;background:#fde8e8}
+.fb{min-height:1.4em;font-weight:600;margin-top:8px}
+#intro,#end{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2f6b3acc,#0d2412ee)}
+#intro[hidden],#end[hidden]{display:none}
+.box{background:var(--cream);border-radius:26px;padding:24px;width:min(92vw,480px);text-align:center;box-shadow:0 14px 40px #0008}
+.box h1{font-family:Changa;color:var(--g);margin:0 0 6px;font-size:30px}
+.box ol{text-align:right;line-height:1.9;padding-inline-start:20px;margin:10px 0 16px}
+.stars{font-size:40px;letter-spacing:6px}
+#toast{position:fixed;z-index:9;top:64px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:4;color:#fff;background:#0007;padding:6px 14px;border-radius:999px;font-size:14px;pointer-events:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="top">
+  <span class="pill title">🌱 حديقة بِذْرة 360°</span>
+  <span class="pill" id="mode">استكشف: <span id="cnt">0</span>/6</span>
+  <span class="pill" id="prog"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  <span class="sp"></span>
+  <button class="btn ghost" id="gyro" hidden>📱 حرّك جوالك</button>
+  <button class="btn ghost" id="fs">⛶</button>
+</div>
+<div id="hsLayer"></div>
+<div class="hint" id="hint">اسحب بإصبعك لتدور في الحديقة، واضغط الدوائر المضيئة</div>
+<div id="toast"></div>
+<div class="card" id="card"><h2 id="cT"></h2><p id="cP"></p><div id="cX"></div><div class="row" style="margin-top:10px"><button class="btn y" id="cPlay">🔊 استمع</button><span class="sp"></span><button class="btn" id="cClose">تم ✔</button></div></div>
+
+<div id="intro"><div class="box">
+  <h1>حديقة بِذْرة 360°</h1>
+  <p>أنت الآن في وسط حديقة دائرية… كل نبتة حولك مرحلة من دورة حياة النبات.</p>
+  <ol>
+    <li><b>استكشف:</b> دُر واضغط الدوائر الست واستمع لكل مرحلة.</li>
+    <li><b>ساعد النحلة 🐝:</b> أجب عن سؤال التلقيح.</li>
+    <li><b>تحدّي الدورة:</b> اضغط المراحل بالترتيب الصحيح بدون أرقام!</li>
+  </ol>
+  <button class="btn y" id="go" style="font-size:18px;padding:12px 28px">ادخل الحديقة 🚪</button>
+</div></div>
+
+<div id="end" hidden><div class="box">
+  <h1>أحسنت يا بستاني! 🌻</h1>
+  <div class="stars" id="stars"></div>
+  <p id="endTxt"></p>
+  <div class="row" style="justify-content:center">
+    <button class="btn y" id="again">🔁 أعد التحدّي</button>
+    <a class="btn" href="index.html">🪴 ضع النبتة على طاولتك (AR)</a>
+  </div>
+</div></div>
+
+<audio id="sfx" src="success.mp3" preload="auto"></audio>
+<audio id="voice" preload="none"></audio>
+<script type="module">
+import * as THREE from 'three';
+const $ = s => document.querySelector(s);
+const ST = [
+ {k:'seed',n:'١. البذرة',t:'في داخل البذرة نبات صغير وغذاء يكفيه. تحتاج إلى الماء والهواء والتربة المناسبة لتستيقظ.'},
+ {k:'sprout',n:'٢. الإنبات',t:'تنتفخ البذرة بالماء فيخرج الجذر أولًا إلى أسفل، ثم تشق الساق طريقها نحو الضوء.'},
+ {k:'young',n:'٣. البادرة',t:'نبات صغير له أوراق خضراء تصنع الغذاء من ضوء الشمس، وجذور تمتص الماء.'},
+ {k:'flower',n:'٤. الزهرة',t:'يكبر النبات وتظهر الزهرة. في الزهرة سداة تصنع حبوب اللقاح، ومدقة في وسطها.'},
+ {k:'fruit',n:'٥. الثمرة',t:'بعد التلقيح تتحول الزهرة إلى ثمرة تحمي البذور التي بداخلها.'},
+ {k:'newseeds',n:'٦. بذور جديدة',t:'تخرج البذور الجديدة من الثمرة وتسقط في التربة… فتبدأ الدورة من جديد! 🔁'},
+];
+// ---------- المشهد ----------
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(75, 1, .1, 100);
+const tex = new THREE.TextureLoader().load('garden360.jpg', ()=>{ready=true;});
+tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps=false;
+const mat = new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{map:{value:tex}},
+ vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform sampler2D map;varying vec3 d;void main(){vec3 n=normalize(d);float lon=atan(n.x,-n.z);float lat=asin(clamp(n.y,-1.,1.));vec2 uv=vec2(lon/6.2831853+.5,.5+lat/3.1415927);gl_FragColor=texture2D(map,uv);\n#include <colorspace_fragment>\n}'});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(10,64,32), mat));
+let ready=false, yaw=0, pitch=-.08, fov=75, auto=true, gyroOn=false;
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();
+// ---------- السحب والتكبير ----------
+let drag=null;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};auto=false;$('#hint').hidden=true;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!drag||gyroOn)return;const k=fov/innerHeight*Math.PI/180;yaw=drag.yaw-(e.clientX-drag.x)*k;pitch=Math.max(-1.4,Math.min(1.4,drag.pitch+(e.clientY-drag.y)*k));});
+canvas.addEventListener('pointerup',()=>drag=null);
+canvas.addEventListener('wheel',e=>{fov=Math.max(40,Math.min(95,fov+e.deltaY*.05));cam.fov=fov;cam.updateProjectionMatrix();},{passive:true});
+// ---------- الجيروسكوب ----------
+let g0=null;
+if('DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches) $('#gyro').hidden=false;
+$('#gyro').onclick=async()=>{
+  if(typeof DeviceOrientationEvent.requestPermission==='function'){try{if(await DeviceOrientationEvent.requestPermission()!=='granted')return;}catch{return;}}
+  gyroOn=!gyroOn;g0=null;$('#gyro').textContent=gyroOn?'✋ اسحب بإصبعك':'📱 حرّك جوالك';auto=false;
+};
+addEventListener('deviceorientation',e=>{if(!gyroOn||e.alpha==null)return;const a=e.alpha*Math.PI/180,b=e.beta*Math.PI/180;if(g0==null)g0=a+yaw;yaw=g0-a;pitch=Math.max(-1.4,Math.min(1.4,b-Math.PI/2));});
+$('#fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();};
+// ---------- النقاط التفاعلية ----------
+const dirOf=(lon,lat)=>new THREE.Vector3(Math.cos(lat)*Math.sin(lon),Math.sin(lat),-Math.cos(lat)*Math.cos(lon));
+const spots=[];
+ST.forEach((s,i)=>{const el=document.createElement('div');el.className='hs';el.textContent=i+1;el.title=s.n;$('#hsLayer').append(el);spots.push({el,v:dirOf(i/6*Math.PI*2,-.06),i});el.onclick=()=>tapStage(i);});
+const bee={el:Object.assign(document.createElement('div'),{className:'hs bee',textContent:'🐝',hidden:true}),v:dirOf(Math.PI+.13,-.02)};
+$('#hsLayer').append(bee.el);bee.el.onclick=openBee;
+const tmp=new THREE.Vector3();
+function place(o){tmp.copy(o.v).applyMatrix4(cam.matrixWorldInverse);if(tmp.z>-0.05){o.el.style.display='none';return;}tmp.copy(o.v).project(cam);o.el.style.display='';o.el.style.left=((tmp.x+1)/2*innerWidth)+'px';o.el.style.top=((1-tmp.y)/2*innerHeight)+'px';}
+// ---------- البطاقة والصوت ----------
+const voice=$('#voice'),sfx=$('#sfx');
+function playV(src){voice.src=src;voice.currentTime=0;voice.play().catch(()=>{});}
+function win(){sfx.currentTime=0;sfx.play().catch(()=>{});}
+let cardAudio=null;
+function card(t,p,x='',audio=null){$('#cT').textContent=t;$('#cP').textContent=p;$('#cX').innerHTML=x;cardAudio=audio;$('#cPlay').hidden=!audio;$('#card').classList.add('show');if(audio)playV(audio);}
+$('#cPlay').onclick=()=>cardAudio&&playV(cardAudio);
+$('#cClose').onclick=()=>{$('#card').classList.remove('show');voice.pause();afterClose&&afterClose();afterClose=null;};
+let afterClose=null;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800);}
+// ---------- المرحلة ١: الاستكشاف ----------
+let mode='explore';const seen=new Set();let beeDone=false;
+function tapStage(i){
+  if(mode==='challenge')return chTap(i);
+  const s=ST[i];seen.add(i);spots[i].el.classList.add('seen');
+  [...document.querySelectorAll('#prog i')][i].classList.add('on');$('#cnt').textContent=seen.size;
+  turnTo(i/6*Math.PI*2);
+  card(s.n,s.t,'',`stage-${s.k}.mp3`);
+  if(i===3&&!beeDone){bee.el.hidden=false;toast('ظهرت نحلة قرب الزهرة 🐝 ساعدها!');}
+  afterClose=checkUnlock;
+}
+function openBee(){
+  card('🐝 ساعد النحلة','حملت النحلة حبوب اللقاح على جسمها. إلى أين يجب أن تنقلها حتى تتكوّن البذور؟',
+   `<div class="row"><button class="opt" data-a="0">من المدقة إلى الجذر</button><button class="opt" data-a="1">من السداة إلى المدقة</button><button class="opt" data-a="0">من الورقة إلى الساق</button><button class="opt" data-a="0">من الثمرة إلى التربة</button></div><div class="fb" id="beeFb"></div>`,'pollination.mp3');
+  document.querySelectorAll('#cX .opt').forEach(b=>b.onclick=()=>{
+    if(b.dataset.a==='1'){b.classList.add('right');$('#beeFb').textContent='✔ صحيح! هذا هو التلقيح، وبدونه لا تتكوّن بذور.';win();beeDone=true;bee.el.hidden=true;afterClose=checkUnlock;}
+    else{b.classList.add('wrong');$('#beeFb').textContent='✖ فكّر: حبوب اللقاح تُصنع في السداة… وأين تتكوّن البذور؟';}
+  });
+}
+function checkUnlock(){
+  if(mode!=='explore')return;
+  if(seen.size===6&&beeDone){toast('🔓 فُتح تحدّي الدورة!');setTimeout(startChallenge,900);}
+  else if(seen.size===6&&!beeDone){toast('بقي سؤال النحلة 🐝 عند الزهرة');turnTo(Math.PI);}
+}
+// ---------- المرحلة ٢: تحدّي الدورة ----------
+let next=0,errors=0,t0=0;
+function startChallenge(){
+  mode='challenge';next=0;errors=0;t0=performance.now();
+  spots.forEach(s=>{s.el.className='hs';s.el.textContent='؟';});
+  document.querySelectorAll('#prog i').forEach(x=>x.classList.remove('on'));
+  $('#mode').innerHTML='تحدّي الدورة: <span id="cnt">0</span>/6';
+  card('🔁 تحدّي الدورة','الأرقام اختفت! اضغط النباتات بالترتيب الصحيح لدورة الحياة، ابدأ من أول مرحلة.','',null);
+  yaw=Math.random()*6.28;
+}
+function chTap(i){
+  if(i===next){spots[i].el.classList.add('ok');spots[i].el.textContent='✔';document.querySelectorAll('#prog i')[i].classList.add('on');next++;$('#cnt').textContent=next;win();toast(ST[i].n);
+    if(next===6)setTimeout(finish,700);}
+  else{errors++;spots[i].el.classList.remove('bad');void spots[i].el.offsetWidth;spots[i].el.classList.add('bad');toast(next===0?'ابدأ من المرحلة التي ينام فيها النبات الصغير 😴':'ليست هذه… ماذا يأتي بعد '+ST[next-1].n.slice(3)+'؟');}
+}
+function finish(){
+  const sec=Math.round((performance.now()-t0)/1000),score=Math.max(0,10-errors*2);
+  $('#stars').textContent='⭐'.repeat(score>=8?3:score>=5?2:1);
+  $('#endTxt').innerHTML=`رتّبت الدورة في <b>${sec}</b> ثانية مع <b>${errors}</b> محاولة خاطئة.<br>درجتك: <b>${score} / 10</b> ${score>=8?'– حققت معيار الهدف 🎯':'– أعد المحاولة لتصل إلى 8 من 10'}`;
+  $('#end').hidden=false;
+}
+$('#again').onclick=()=>{$('#end').hidden=true;startChallenge();};
+// ---------- الحركة ----------
+let tgt=null;function turnTo(l){tgt=l;}
+$('#go').onclick=()=>{$('#intro').hidden=true;voice.src='stage-seed.mp3';voice.load();setTimeout(()=>$('#hint').hidden=true,6000);};
+function loop(){
+  requestAnimationFrame(loop);
+  if(tgt!=null&&!gyroOn){let d=((tgt-yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yaw+=d*.08;if(Math.abs(d)<.01)tgt=null;}
+  else if(auto)yaw+=.0012;
+  cam.rotation.set(0,0,0);cam.rotation.order='YXZ';cam.rotation.y=-yaw;cam.rotation.x=pitch;cam.updateMatrixWorld();
+  spots.forEach(place);if(!bee.el.hidden)place(bee);
+  renderer.render(scene,cam);
+}
+loop();
+window.__t={tapStage,openBee,startChallenge,chTap,get mode(){return mode}};
+</script></body></html>
