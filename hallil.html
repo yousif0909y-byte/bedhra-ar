@@ -8,29 +8,30 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:"Noto Sans Arabic","IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;background:#eaf7da;color:#33401f;min-height:100vh;display:flex;justify-content:center;padding:14px}
 .app{width:100%;max-width:640px}
-h1{font-size:30px;color:#1f6b34;text-align:center;margin:4px 0 10px}
-.bar{height:12px;background:#d3e8bd;border-radius:8px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#2f8a3e;transition:width .4s}
+h1{font-size:30px;color:#1f6b34;text-align:center;margin:4px 0 6px}
+.sub{text-align:center;font-size:18px;color:#4a6a2a;margin-bottom:8px}
 .meta{display:flex;justify-content:space-between;align-items:center;margin:8px 2px;font-size:18px;color:#4a6a2a}
-.say{border:0;background:#fff;border:3px solid #f0a500;border-radius:30px;font-size:20px;padding:6px 16px;cursor:pointer;color:#7a4a00;font-family:inherit}
-.card{background:#fff;border:4px solid #f0a500;border-radius:24px;padding:12px;margin-top:6px}
-.scene svg{width:100%;height:auto;display:block;border-radius:16px}
-.q{font-size:25px;font-weight:700;margin:14px 4px 10px;color:#6b3a00;line-height:1.5}
-.opts{display:grid;gap:10px}
-.opt{font-family:inherit;font-size:22px;padding:14px 16px;border-radius:18px;border:3px solid #9bc97a;background:#f7fff0;color:#2d4a14;cursor:pointer;text-align:right;line-height:1.5}
-.opt:active{transform:scale(.98)}
-.opt.sel{background:#fff0bf;border-color:#f0a500}
-.opt.ok{background:#d6f5c8;border-color:#2f8a3e}
-.opt.no{background:#fde0de;border-color:#d9534f}
-.opt:disabled{cursor:default}
+.say{border:3px solid #f0a500;background:#fff;border-radius:30px;font-size:20px;padding:6px 16px;cursor:pointer;color:#7a4a00;font-family:inherit}
+.card{background:#fff;border:4px solid #f0a500;border-radius:24px;padding:14px;margin-top:6px}
+.q{font-size:25px;font-weight:700;margin:4px 4px 12px;color:#6b3a00;line-height:1.5}
+.rule{display:flex;gap:8px;margin-bottom:12px;font-size:18px}
+.rule span{flex:1;text-align:center;border-radius:14px;padding:6px;font-weight:700}
+.rule .b{background:#e3f1fb;color:#1f5f86}.rule .a{background:#fde8d8;color:#8a4a00}
+.row{display:flex;align-items:center;gap:10px;border:3px solid #cfe5c3;border-radius:18px;padding:8px 10px;margin:8px 0;background:#f7fff0}
+.row .e{font-size:34px;width:46px;text-align:center}
+.row .n{flex:1;font-size:21px;font-weight:700;color:#2d4a14;line-height:1.3}
+.row .n small{display:block;font-size:15px;font-weight:400;color:#5b6b4a}
+.row .c{display:flex;flex-direction:column;gap:6px}
+.pk{font-family:inherit;font-size:17px;padding:7px 12px;border-radius:14px;border:3px solid #cfd8dc;background:#fff;color:#33401f;cursor:pointer;min-width:112px}
+.pk.sel.b{background:#e3f1fb;border-color:#378add;color:#1f5f86;font-weight:700}
+.pk.sel.a{background:#fde8d8;border-color:#e07b00;color:#8a4a00;font-weight:700}
+.row.ok{border-color:#2f8a3e;background:#d6f5c8}.row.no{border-color:#d9534f;background:#fde0de}
 .fb{margin-top:12px;padding:12px 14px;border-radius:16px;font-size:21px;line-height:1.6}
-.fb.good{background:#d6f5c8;color:#1d5a1d}
-.fb.bad{background:#fff0bf;color:#6b3a00}
+.fb.good{background:#d6f5c8;color:#1d5a1d}.fb.bad{background:#fff0bf;color:#6b3a00}
 .next{display:block;width:100%;margin-top:12px;font-family:inherit;font-size:24px;font-weight:700;padding:14px;border-radius:20px;border:0;background:#e07b00;color:#fff;cursor:pointer;text-align:center;text-decoration:none}
 .next.alt{background:#2f8a3e}
-.res{text-align:center;padding:10px}
-.res .big{font-size:76px}
-.res .sc{font-size:34px;font-weight:700;color:#1f6b34;margin:6px 0}
+.err{color:#b3261e;font-size:18px;margin-top:8px;min-height:22px}
+.res{text-align:center;padding:10px}.res .big{font-size:76px}.res .sc{font-size:34px;font-weight:700;color:#1f6b34;margin:6px 0}
 .res p{font-size:22px;line-height:1.7;margin:6px 0}
 .hint{font-size:19px;color:#6b3a00;background:#fff7d6;border-radius:14px;padding:10px;margin-top:10px}
 </style>
@@ -38,84 +39,54 @@ h1{font-size:30px;color:#1f6b34;text-align:center;margin:4px 0 10px}
 <body>
 <div class="app">
 <h1>🔍 حلّل البستان</h1>
-<div class="bar"><i id="pb"></i></div>
-<div class="meta"><span id="cnt"></span><button class="say" id="say" type="button">🔊 اسمع السؤال</button></div>
+<p class="sub">سؤال واحد: صنّف مراحل دورة الحياة</p>
+<div class="meta"><span id="cnt">سؤال التصنيف</span><button class="say" id="say" type="button">🔊 اسمع السؤال</button></div>
 <div class="card" id="card"></div>
 </div>
 <script>
 var GARDEN_URL = "https://mywebar.com/p/Project_3_k9kcgu4x90";
-var POSTER_HINT = "ارجع إلى الحديقة، واضغط على الزهرة الكبيرة لتشاهد الملصق، ثم حاول مرة ثانية.";
-
-function sky(w,c){return '<rect width="'+w+'" height="300" fill="'+(c||"#cfeaff")+'"/><circle cx="'+(w-50)+'" cy="46" r="26" fill="#ffd54a"/><ellipse cx="'+(w*0.28)+'" cy="52" rx="42" ry="12" fill="#fff"/><path d="M0 188 Q'+(w/3)+' 160 '+(w/2)+' 184 T'+w+' 176 L'+w+' 300 L0 300Z" fill="#a7df82"/><rect y="204" width="'+w+'" height="96" fill="#6cc24a"/>';}
-function flower(x,y,s,c,closed){s=s||1;c=c||"#ffc933";var h=64*s;var o='<rect x="'+(x-3)+'" y="'+y+'" width="6" height="'+h+'" fill="#3a8f3f"/><ellipse cx="'+(x-14*s)+'" cy="'+(y+h*0.55)+'" rx="'+(13*s)+'" ry="'+(6*s)+'" fill="#4aa64f" transform="rotate(-25 '+(x-14*s)+' '+(y+h*0.55)+')"/><ellipse cx="'+(x+14*s)+'" cy="'+(y+h*0.7)+'" rx="'+(13*s)+'" ry="'+(6*s)+'" fill="#3f9a4a" transform="rotate(25 '+(x+14*s)+' '+(y+h*0.7)+')"/>';
- if(closed){return o+'<ellipse cx="'+x+'" cy="'+(y-4*s)+'" rx="'+(9*s)+'" ry="'+(15*s)+'" fill="#6fbf5a"/>';}
- o+='<g transform="translate('+x+','+y+') scale('+s+')">';for(var a=0;a<8;a++){o+='<ellipse cx="0" cy="-17" rx="7" ry="13" fill="'+c+'" transform="rotate('+(a*45)+')"/>';}
- return o+'<circle r="9" fill="#6b3d17"/></g>';}
-function bee(x,y,s,f){s=s||1;f=f||1;return '<g transform="translate('+x+','+y+') scale('+(s*f)+','+s+')"><ellipse cx="-5" cy="-13" rx="11" ry="7" fill="#eaf6ff" stroke="#9cc9e6" stroke-width=".6" transform="rotate(-25 -5 -13)"/><ellipse cx="7" cy="-13" rx="11" ry="7" fill="#eaf6ff" stroke="#9cc9e6" stroke-width=".6" transform="rotate(25 7 -13)"/><ellipse rx="20" ry="13" fill="#ffcc33"/><rect x="-6" y="-12" width="6" height="24" fill="#2b2b2b"/><rect x="5" y="-11" width="5" height="22" fill="#2b2b2b"/><circle cx="-19" cy="-2" r="8" fill="#2b2b2b"/><circle cx="-21" cy="-4" r="2.4" fill="#fff"/></g>';}
-function dust(x,y){var o='';[[0,0],[8,-6],[14,2],[22,-4],[28,3]].forEach(function(p){o+='<circle cx="'+(x+p[0])+'" cy="'+(y+p[1])+'" r="2.6" fill="#f2b800"/>';});return o;}
-function cloud(x,y,c){c=c||"#fff";return '<ellipse cx="'+x+'" cy="'+y+'" rx="40" ry="13" fill="'+c+'"/><ellipse cx="'+(x+18)+'" cy="'+(y-10)+'" rx="26" ry="13" fill="'+c+'"/>';}
-function chip(x,y,t){return '<rect x="'+(x-18)+'" y="'+(y-16)+'" width="36" height="32" rx="16" fill="#fff" stroke="#e07b00" stroke-width="2"/><text x="'+x+'" y="'+(y+8)+'" text-anchor="middle" font-size="22" font-weight="700" fill="#8a4a00" font-family="Tahoma,Arial,sans-serif">'+t+'</text>';}
-function svg(inner){return '<svg viewBox="0 0 600 300" role="img" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';}
-function panel(x,inner,label){return '<svg x="'+x+'" y="0" width="296" height="300" viewBox="0 0 296 300">'+inner+chip(274,26,label)+'</svg>';}
-function two(a,b){return svg(a+b+'<rect x="297" y="0" width="6" height="300" fill="#fff"/>');}
-var FL=["#ffc933","#ff8fa3","#b58cff","#ff9d4d","#ffd54a"];
-
-var SC={
- s1:function(){var o=sky(600);[90,200,300,410,520].forEach(function(x,i){o+=flower(x,150+(i%2)*10,1.05,FL[i%5]);});o+=bee(150,110,1,1)+bee(360,95,1,-1)+bee(470,130,.9,1)+dust(110,115);return svg(o);},
- s2:function(){var o=sky(600);[150,240,330].forEach(function(x,i){o+=flower(x,150,1.1,FL[i]);});o+='<rect x="110" y="110" width="260" height="130" rx="10" fill="#fff" opacity=".35" stroke="#777" stroke-width="3" stroke-dasharray="6 5"/>';for(var i=1;i<10;i++)o+='<line x1="'+(110+i*26)+'" y1="110" x2="'+(110+i*26)+'" y2="240" stroke="#777" stroke-width="1.2" opacity=".7"/>';for(var j=1;j<5;j++)o+='<line x1="110" y1="'+(110+j*26)+'" x2="370" y2="'+(110+j*26)+'" stroke="#777" stroke-width="1.2" opacity=".7"/>';o+=bee(470,120,1.1,1);return svg(o);},
- s3:function(){var o=sky(600,"#d8e6d0");[150,250,350,450].forEach(function(x,i){o+=flower(x,160,1,FL[i]);});o+='<ellipse cx="300" cy="140" rx="230" ry="70" fill="#b9d68a" opacity=".75"/><ellipse cx="230" cy="125" rx="110" ry="42" fill="#a8c87a" opacity=".7"/><ellipse cx="400" cy="150" rx="120" ry="45" fill="#a8c87a" opacity=".7"/>';o+='<rect x="38" y="180" width="30" height="50" rx="6" fill="#d9534f"/><rect x="46" y="166" width="14" height="16" fill="#555"/><rect x="58" y="166" width="22" height="7" fill="#555"/>';return svg(o);},
- s4:function(){var o=sky(600);[90,170,250].forEach(function(x){o+='<rect x="'+(x-3)+'" y="205" width="6" height="26" fill="#3a8f3f"/>';});[440,500].forEach(function(x){o+=flower(x,160,1,"#ffc933",true);});o+='<path d="M300 200 L420 200 L405 262 L315 262Z" fill="#b97d3a"/><path d="M308 200 Q360 150 412 200" fill="none" stroke="#8a5a2b" stroke-width="6"/>';[330,360,390].forEach(function(x,i){o+='<ellipse cx="'+x+'" cy="'+(196-i%2*6)+'" rx="9" ry="15" fill="#6fbf5a"/>';});return svg(o);},
- s5:function(){var a=sky(296);[70,150,230].forEach(function(x,i){a+=flower(x,150,1,FL[i]);});a+=bee(110,100,.9,1)+bee(200,85,.9,-1)+bee(160,125,.8,1)+dust(70,105);var b=sky(296);[70,150,230].forEach(function(x,i){b+=flower(x,150,1,FL[i+1]);});return two(panel(304,a,"أ"),panel(0,b,"ب"));},
- s6:function(){var a=sky(296);[60,125,190,250].forEach(function(x,i){a+=flower(x,150,.9,FL[i%5]);});a+=bee(150,100,.9,1)+dust(110,105);var b=sky(296);b+=flower(148,142,1.2,"#ff8fa3");b+='<circle cx="30" cy="200" r="0"/>';return two(panel(304,a,"أ"),panel(0,b,"ب"));},
- s7:function(){var a=sky(296);[70,150,230].forEach(function(x,i){a+=flower(x,150,1,FL[i]);});a+=bee(110,100,.9,1)+bee(200,90,.9,-1)+dust(75,105);var b=sky(296,"#a9bccb");b+='<ellipse cx="148" cy="190" rx="0" ry="0"/>';b+=cloud(80,40,"#7d8a96")+cloud(200,52,"#7d8a96");for(var i=0;i<22;i++){b+='<line x1="'+(10+i*13)+'" y1="'+(70+(i*37)%60)+'" x2="'+(4+i*13)+'" y2="'+(88+(i*37)%60)+'" stroke="#5b86b3" stroke-width="2"/>';}[70,150,230].forEach(function(x,i){b+=flower(x,150,1,FL[i]);});b+='<ellipse cx="205" cy="165" rx="36" ry="16" fill="#3f9a4a"/>'+bee(208,176,.6,1);return two(panel(304,a,"أ"),panel(0,b,"ب"));},
- s8:function(){var o='<rect width="600" height="300" fill="#eaf7da"/>';var X=[480,330,180,30];var box=function(x){return '<rect x="'+x+'" y="80" width="110" height="130" rx="18" fill="#fff" stroke="#f0a500" stroke-width="4"/>';};X.forEach(function(x){o+=box(x);});o+=bee(535,145,1.3,1);o+=dust(350,140)+dust(362,160)+dust(342,172);o+='<text x="235" y="168" text-anchor="middle" font-size="74" font-weight="700" fill="#e07b00" font-family="Tahoma,Arial,sans-serif">؟</text>';o+='<ellipse cx="85" cy="145" rx="22" ry="34" fill="#7a4a1e" transform="rotate(20 85 145)"/><ellipse cx="80" cy="138" rx="6" ry="14" fill="#a8703a" transform="rotate(20 80 138)"/>';[[470,"M0 0"],[320,""],[170,""]].forEach(function(a){o+='<path d="M'+a[0]+' 145 L'+(a[0]-24)+' 145 M'+(a[0]-14)+' 135 L'+(a[0]-24)+' 145 L'+(a[0]-14)+' 155" fill="none" stroke="#e07b00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>';});return svg(o);},
- s9:function(){var o=sky(600);[40,110,180,250,320,390,460,530].forEach(function(x,i){o+=flower(x,160+(i%2)*8,.9,FL[i%5]);});o+='<path d="M470 236 L574 236 L562 284 L482 284Z" fill="#b97d3a"/><path d="M478 236 Q522 198 566 236" fill="none" stroke="#8a5a2b" stroke-width="6"/><circle cx="506" cy="232" r="11" fill="#e0443e"/><circle cx="536" cy="230" r="11" fill="#e0443e"/>';return svg(o);},
- s10:function(){var o=sky(600);[70,160,250,340,430].forEach(function(x,i){o+=flower(x,150+(i%2)*10,1.05,FL[i%5]);});o+=bee(200,100,1,1)+bee(390,90,1,-1)+dust(160,106);o+='<rect x="500" y="150" width="62" height="86" rx="6" fill="#c9954d" stroke="#8a5a2b" stroke-width="3"/><polygon points="494,150 531,118 568,150" fill="#a9743a"/><circle cx="531" cy="186" r="12" fill="#5a3a10"/><rect x="527" y="236" width="8" height="30" fill="#8a5a2b"/>';return svg(o);}
-};
-
-var Q=[
- {s:"s5",q1:"أي بستان ستكون بذوره أكثر؟",a1:["البستان أ","البستان ب","متساويان"],q2:"لماذا؟",a2:["لأن فيه نحلًا ينقل غبار الطلع","لأن أزهاره أجمل","لأن الشمس عليه أكثر"],e:"البستان أ فيه نحل، والنحل ينقل غبار الطلع، فتتكوّن بذور أكثر."}
+var POSTER_HINT = "ارجع إلى الحديقة، واضغط على الزهرة الكبيرة لتشاهد الملصق بمراحله الست، ثم حاول مرة ثانية.";
+var QTEXT = "صنّف مراحل دورة حياة النبات الزهري الست: هل تحدث قبل التلقيح أم بعده؟";
+var ST = [
+ {e:"🌰",n:"البذرة",d:"بذرة نائمة في التربة",b:1},
+ {e:"🌱",n:"الإنبات",d:"يخرج الجذر والساق",b:1},
+ {e:"🌿",n:"البادرة",d:"ساق وأوراق خضراء",b:1},
+ {e:"🌸",n:"الزهرة",d:"النبات يزهر وتنتظر النحلة",b:1},
+ {e:"🍎",n:"الثمرة",d:"الزهرة صارت ثمرة فيها بذور",b:0},
+ {e:"✨",n:"بذور جديدة",d:"تخرج من الثمرة وتبدأ الدورة",b:0}
 ];
-
-var i=0,score=0,step=1,c1=-1,c2=-1,cur=null;
-var card=document.getElementById("card"),pb=document.getElementById("pb"),cnt=document.getElementById("cnt");
-function shuffle(a){var o=a.map(function(t,k){return{t:t,ok:k===0};});for(var k=o.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var x=o[k];o[k]=o[j];o[j]=x;}return o;}
+var card=document.getElementById("card"),ans,order,done;
+function shuffle(a){a=a.slice();for(var k=a.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var x=a[k];a[k]=a[j];a[j]=x;}return a;}
 function say(t){try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
-document.getElementById("say").onclick=function(){if(!cur)return;var q=Q[i];say(step===1?q.q1+" "+cur.o1.map(function(x){return x.t}).join("، "):q.q2+" "+cur.o2.map(function(x){return x.t}).join("، "));};
+document.getElementById("say").onclick=function(){say(QTEXT);};
 if(!("speechSynthesis" in window))document.getElementById("say").style.display="none";
-
-function start(){i=0;score=0;document.getElementById("say").style.visibility="visible";draw();}
+function start(){ans={};done=false;order=shuffle(ST.map(function(_,k){return k;}));document.getElementById("say").style.visibility="visible";draw();}
 function draw(){
- if(i>=Q.length){return finish();}
- var q=Q[i];cur={o1:shuffle(q.a1),o2:shuffle(q.a2)};step=1;c1=-1;c2=-1;
- pb.style.width=(i/Q.length*100)+"%";cnt.textContent="سؤال التحليل";
- show();
-}
-function btns(list,chosen,reveal,done){return '<div class="opts">'+list.map(function(o,k){var cls="opt";if(reveal){if(o.ok)cls+=" ok";else if(k===chosen)cls+=" no";}else if(k===chosen)cls+=" sel";return '<button class="'+cls+'" data-k="'+k+'" '+(done?"disabled":"")+'>'+o.t+'</button>';}).join("")+'</div>';}
-function show(){
- var q=Q[i],h='<div class="scene">'+SC[q.s]()+'</div>';
- if(step===1){h+='<div class="q">'+q.q1+'</div>'+btns(cur.o1,-1,false,false);}
- else if(step===2){h+='<div class="q">'+q.q1+'</div>'+btns(cur.o1,c1,false,true)+'<div class="q">'+q.q2+'</div>'+btns(cur.o2,-1,false,false);}
- else{var ok=cur.o1[c1].ok&&cur.o2[c2].ok;h+='<div class="q">'+q.q1+'</div>'+btns(cur.o1,c1,true,true)+'<div class="q">'+q.q2+'</div>'+btns(cur.o2,c2,true,true);
-  h+='<div class="fb '+(ok?"good":"bad")+'">'+(ok?"🌟 أحسنت! حلّلت بشكل صحيح. ":"💡 حاول أن تربط السبب بالنتيجة. ")+q.e+'</div><button class="next" id="nx">'+("شاهد النتيجة")+'</button>';}
+ var h='<div class="q">'+QTEXT+'</div><div class="rule"><span class="b">قبل التلقيح</span><span class="a">بعد التلقيح</span></div>';
+ order.forEach(function(k){var s=ST[k],a=ans[k],cls="row";
+  if(done){cls+=((a===s.b)?" ok":" no");}
+  h+='<div class="'+cls+'"><span class="e">'+s.e+'</span><span class="n">'+s.n+'<small>'+s.d+'</small></span><span class="c">'+
+   '<button type="button" class="pk b'+(a===1?" sel":"")+'" data-k="'+k+'" data-v="1"'+(done?" disabled":"")+'>قبل التلقيح</button>'+
+   '<button type="button" class="pk a'+(a===0?" sel":"")+'" data-k="'+k+'" data-v="0"'+(done?" disabled":"")+'>بعد التلقيح</button></span></div>';});
+ h+='<div class="err" id="err"></div><button class="next" id="chk">تحقّق من تصنيفي</button>';
  card.innerHTML=h;
- card.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pick(+b.dataset.k);};});
- var nx=document.getElementById("nx");if(nx)nx.onclick=function(){i++;draw();};
- if(step===3)card.scrollIntoView({block:"end",behavior:"smooth"});
+ card.querySelectorAll(".pk").forEach(function(b){b.onclick=function(){ans[+b.dataset.k]=+b.dataset.v;draw();};});
+ document.getElementById("chk").onclick=check;
 }
-function pick(k){
- if(step===1){c1=k;step=2;}
- else if(step===2){c2=k;step=3;if(cur.o1[c1].ok&&cur.o2[c2].ok)score++;}
- show();
-}
-function finish(){
- pb.style.width="100%";cnt.textContent="النتيجة";document.getElementById("say").style.visibility="hidden";var pass=score>=1;
- var back=GARDEN_URL?'<a class="next alt" href="'+GARDEN_URL+'">ارجع إلى الحديقة</a>':'<button class="next alt" id="bk">ارجع إلى الحديقة</button>';
- card.innerHTML='<div class="res"><div class="big">'+(pass?"🏆":"🌱")+'</div><div class="sc">نتيجتك: '+score+' من 10</div>'+
- (pass?'<p>أحسنت! حلّلت العلاقة بين التلقيح وتكوّن البذور بدقة.</p>':'<p>اقتربت! اختر النتيجة والسبب معًا بشكل صحيح لتنجح.</p><div class="hint">'+POSTER_HINT+'</div>')+
- '<button class="next" id="re">أعد المحاولة</button>'+back+'</div>';
+function check(){
+ var n=Object.keys(ans).length;
+ if(n<ST.length){document.getElementById("err").textContent="صنّف المراحل كلها أولًا ("+n+" من 6).";return;}
+ var score=0;ST.forEach(function(s,k){if(ans[k]===s.b)score++;});done=true;
+ document.getElementById("say").style.visibility="hidden";
+ var pass=score>=5,h='';
+ order.forEach(function(k){var s=ST[k],ok=ans[k]===s.b;
+  h+='<div class="row '+(ok?"ok":"no")+'"><span class="e">'+s.e+'</span><span class="n">'+s.n+'<small>'+(ok?"تصنيف صحيح":"الصحيح: "+(s.b?"قبل التلقيح":"بعد التلقيح"))+'</small></span><span class="c">'+(ok?"✅":"❌")+'</span></div>';});
+ var back='<a class="next alt" href="'+GARDEN_URL+'">ارجع إلى الحديقة</a>';
+ card.innerHTML='<div class="res"><div class="big">'+(pass?"🏆":"🌱")+'</div><div class="sc">صنّفت '+score+' من 6 مراحل صحيحًا</div>'+
+  (pass?'<p>أحسنت! صنّفت المراحل قبل التلقيح وبعده بدقة.</p>':'<p>اقتربت! تحتاج إلى 5 من 6 لتنجح.</p><div class="hint">'+POSTER_HINT+'</div>')+'</div>'+h+
+  '<button class="next" id="re">أعد المحاولة</button>'+back;
  document.getElementById("re").onclick=start;
- var bk=document.getElementById("bk");if(bk)bk.onclick=function(){if(history.length>1)history.back();else window.close();};
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 start();
 </script>
