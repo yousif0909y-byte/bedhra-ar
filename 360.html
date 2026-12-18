@@ -1,29 +1,44 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>حديقة بِذْرة 360° – تجربة غامرة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>حديقة بِذْرة 360° – تجوّل داخل الحديقة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Changa:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 :root{--g:#2f6b3a;--y:#f2b705;--r:#d4587a;--cream:#fffaf0}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"IBM Plex Sans Arabic",sans-serif;color:#1e2a1f;touch-action:none}
-#c{position:fixed;inset:0;cursor:grab}#c:active{cursor:grabbing}
-.top{position:fixed;top:10px;right:10px;left:10px;display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
-.pill{pointer-events:auto;background:rgba(255,250,240,.94);border-radius:999px;padding:7px 14px;font-weight:600;box-shadow:0 3px 10px #0003;font-size:15px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd7f5;font-family:"IBM Plex Sans Arabic",sans-serif;color:#1e2a1f;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;cursor:grab;display:block}#c:active{cursor:grabbing}
+.top{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;left:10px;display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none;flex-wrap:wrap}
+.pill{pointer-events:auto;background:rgba(255,250,240,.94);border-radius:999px;padding:6px 13px;font-weight:600;box-shadow:0 3px 10px #0003;font-size:14px}
 .title{font-family:Changa;font-weight:800;color:var(--g)}
 .btn{pointer-events:auto;border:0;background:var(--g);color:#fff;font:600 15px "IBM Plex Sans Arabic";padding:8px 14px;border-radius:999px;cursor:pointer;box-shadow:0 3px 10px #0004}
 .btn.y{background:var(--y);color:#2a2000}.btn.ghost{background:rgba(255,250,240,.94);color:var(--g)}
 .sp{flex:1}
-#prog{display:flex;gap:4px}#prog i{width:14px;height:14px;border-radius:50%;background:#ccc;display:inline-block;transition:.3s}#prog i.on{background:var(--y);box-shadow:0 0 8px var(--y)}
-.hs{position:fixed;z-index:3;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:3px solid #fff;background:rgba(47,107,58,.85);color:#fff;font:800 20px Changa;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 0 rgba(242,183,5,.8);animation:pulse 1.8s infinite;user-select:none}
-.hs.seen{background:rgba(242,183,5,.95);color:#2a2000;animation:none}
-.hs.bee{background:rgba(212,88,122,.9);font-size:22px}
+#prog{display:flex;gap:4px}#prog i{width:13px;height:13px;border-radius:50%;background:#cfd8cf;display:inline-block;transition:.3s}#prog i.on{background:var(--y);box-shadow:0 0 8px var(--y)}
+#mission{position:fixed;z-index:5;top:max(56px,calc(env(safe-area-inset-top) + 46px));right:10px;max-width:min(62vw,420px);background:rgba(47,107,58,.93);color:#fff;border-radius:18px;padding:8px 14px;font-weight:600;font-size:15px;line-height:1.55;box-shadow:0 4px 14px #0004;pointer-events:none}
+#mission small{display:block;font-weight:400;opacity:.9;font-size:13px}
+#map{position:fixed;z-index:5;left:10px;top:max(56px,calc(env(safe-area-inset-top) + 46px));width:112px;height:112px;border-radius:50%;box-shadow:0 4px 14px #0005;border:3px solid #fffaf0;background:#6bb35a}
+#dir{position:fixed;z-index:5;left:66px;top:max(176px,calc(env(safe-area-inset-top) + 166px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;color:#fff;text-shadow:0 2px 6px #000a;font-weight:700;font-size:13px}
+#dir b{display:block;font-size:30px;line-height:1;color:#ffe066;filter:drop-shadow(0 2px 4px #0008);transition:transform .08s}
+.hs{position:fixed;z-index:3;transform:translate(-50%,-50%);min-width:46px;height:46px;padding:0 6px;border-radius:50%;border:3px solid #fff;background:rgba(47,107,58,.9);color:#fff;font:800 20px Changa;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px #0005;animation:pulse 1.8s infinite;white-space:nowrap}
+.hs small{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:#fffaf0;color:var(--g);font:600 13px "IBM Plex Sans Arabic";padding:2px 9px;border-radius:999px;box-shadow:0 2px 6px #0004;opacity:0;transition:.25s;pointer-events:none}
+.hs.near small{opacity:1}
+.hs.seen{background:rgba(242,183,5,.97);color:#2a2000;animation:none}
+.hs.next{background:var(--r);width:56px;height:56px;font-size:24px}
+.hs.bee{background:rgba(212,88,122,.95);font-size:24px}
 .hs.ok{background:#2e9e4f;animation:none}.hs.bad{animation:shake .4s}
 .hs[hidden]{display:none}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,183,5,.8)}70%{box-shadow:0 0 0 16px rgba(242,183,5,0)}100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(242,183,5,.85)}70%{box-shadow:0 0 0 16px rgba(242,183,5,0)}100%{box-shadow:0 0 0 0 rgba(242,183,5,0)}}
 @keyframes shake{25%{transform:translate(-56%,-50%)}75%{transform:translate(-44%,-50%)}}
-.card{position:fixed;z-index:8;bottom:14px;left:50%;transform:translate(-50%,130%);width:min(94vw,460px);background:var(--cream);border-radius:22px;padding:16px 18px;box-shadow:0 10px 30px #0006;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+#act{position:fixed;z-index:7;bottom:max(40px,env(safe-area-inset-bottom));right:14px;font-size:17px;padding:13px 22px;max-width:56vw;animation:pop .5s}
+#act[hidden]{display:none}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+#joy{position:fixed;z-index:6;left:max(18px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;background:rgba(255,250,240,.35);border:3px solid rgba(255,255,255,.8);touch-action:none;box-shadow:0 4px 14px #0004}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(47,107,58,.92);border:3px solid #fff;display:grid;place-items:center;color:#fff;font-size:20px;box-shadow:0 3px 8px #0006}
+#joy:before{content:"";position:absolute;inset:-12px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card{position:fixed;z-index:8;bottom:14px;left:50%;transform:translate(-50%,130%);width:min(94vw,460px);background:var(--cream);border-radius:22px;padding:16px 18px;box-shadow:0 10px 30px #0006;transition:transform .35s}
 .card.show{transform:translate(-50%,0)}
 .card h2{margin:0 0 6px;font-family:Changa;color:var(--g);font-size:22px}
 .card p{margin:0 0 10px;line-height:1.7;font-size:16px}
@@ -31,39 +46,58 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"IBM 
 .opt{flex:1 1 45%;border:2px solid #d9cfb5;background:#fff;border-radius:14px;padding:9px;font:600 15px "IBM Plex Sans Arabic";cursor:pointer}
 .opt.right{border-color:#2e9e4f;background:#e4f6e8}.opt.wrong{border-color:#d33;background:#fde8e8}
 .fb{min-height:1.4em;font-weight:600;margin-top:8px}
-#intro,#end{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2f6b3acc,#0d2412ee)}
+#intro,#end{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#2f6b3ad9,#0d2412f0)}
 #intro[hidden],#end[hidden]{display:none}
-.box{background:var(--cream);border-radius:26px;padding:24px;width:min(92vw,480px);text-align:center;box-shadow:0 14px 40px #0008}
-.box h1{font-family:Changa;color:var(--g);margin:0 0 6px;font-size:30px}
-.box ol{text-align:right;line-height:1.9;padding-inline-start:20px;margin:10px 0 16px}
+.box{background:var(--cream);border-radius:26px;padding:22px;width:min(92vw,480px);text-align:center;box-shadow:0 14px 40px #0008}
+.box h1{font-family:Changa;color:var(--g);margin:0 0 6px;font-size:28px}
+.slide{display:none;min-height:190px}.slide.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.big{font-size:54px;line-height:1.2;margin:2px 0}
+.slide p{line-height:1.8;font-size:16px;margin:6px 0}
+.keys{display:inline-flex;gap:4px;margin:4px}.keys kbd{background:#fff;border:2px solid #cdbf9b;border-bottom-width:4px;border-radius:8px;padding:3px 10px;font:700 15px Changa}
+.dots{display:flex;gap:7px;justify-content:center;margin:10px 0}.dots i{width:10px;height:10px;border-radius:50%;background:#cfd8cf}.dots i.on{background:var(--g)}
 .stars{font-size:40px;letter-spacing:6px}
-#toast{position:fixed;z-index:9;top:64px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+#toast{position:fixed;z-index:9;top:max(170px,calc(env(safe-area-inset-top) + 160px));left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.on{opacity:1}
-.hint{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:4;color:#fff;background:#0007;padding:6px 14px;border-radius:999px;font-size:14px;pointer-events:none}
+#tip{position:fixed;z-index:6;bottom:max(166px,calc(env(safe-area-inset-bottom) + 156px));left:max(14px,env(safe-area-inset-left));max-width:min(60vw,300px);background:#fffaf0;color:#1e2a1f;border-radius:16px 16px 16px 4px;padding:8px 13px;font-size:14px;font-weight:600;box-shadow:0 4px 14px #0004;pointer-events:none;transition:.3s}
+#tip[hidden]{display:none}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#2f6b3a;color:#fff;font:800 24px Changa;text-align:center}
+#loading[hidden]{display:none}
+@media (max-width:640px){.title,#prog{display:none}.pill{padding:6px 11px}#mission{max-width:calc(100vw - 142px);font-size:14px}#mission small{font-size:12px}}
+@media (min-width:900px){#joy{width:110px;height:110px}#tip{bottom:176px}}
 </style></head><body>
 <canvas id="c"></canvas>
+
 <div class="top">
   <span class="pill title">🌱 حديقة بِذْرة 360°</span>
   <span class="pill" id="mode">استكشف: <span id="cnt">0</span>/6</span>
   <span class="pill" id="prog"><i></i><i></i><i></i><i></i><i></i><i></i></span>
   <span class="sp"></span>
+  <button class="btn ghost" id="snd" title="الصوت">🔊</button>
   <button class="btn ghost" id="gyro" hidden>📱 حرّك جوالك</button>
-  <button class="btn ghost" id="fs">⛶</button>
+  <button class="btn ghost" id="help" title="كيف ألعب؟">❓</button>
+  <button class="btn ghost" id="fs" title="ملء الشاشة">⛶</button>
 </div>
+<div id="mission"></div>
+<canvas id="map" width="224" height="224"></canvas>
+<div id="dir"><b id="arrow">▲</b><span id="dist"></span></div>
 <div id="hsLayer"></div>
-<div class="hint" id="hint">اسحب بإصبعك لتدور في الحديقة، واضغط الدوائر المضيئة</div>
+<div id="tip" hidden></div>
 <div id="toast"></div>
-<div class="card" id="card"><h2 id="cT"></h2><p id="cP"></p><div id="cX"></div><div class="row" style="margin-top:10px"><button class="btn y" id="cPlay">🔊 استمع</button><span class="sp"></span><button class="btn" id="cClose">تم ✔</button></div></div>
+<button class="btn y" id="act" hidden></button>
+<div id="joy"><div id="knob">✥</div></div>
+
+<div class="card" id="card"><h2 id="cT"></h2><p id="cP"></p><div id="cX"></div><div class="row" style="margin-top:10px"><button class="btn y" id="cPlay">🔊 استمع</button><span class="sp"></span><button class="btn" id="cClose">متابعة ←</button></div></div>
 
 <div id="intro"><div class="box">
   <h1>حديقة بِذْرة 360°</h1>
-  <p>أنت الآن في وسط حديقة دائرية… كل نبتة حولك مرحلة من دورة حياة النبات.</p>
-  <ol>
-    <li><b>استكشف:</b> دُر واضغط الدوائر الست واستمع لكل مرحلة.</li>
-    <li><b>ساعد النحلة 🐝:</b> أجب عن سؤال التلقيح.</li>
-    <li><b>تحدّي الدورة:</b> اضغط المراحل بالترتيب الصحيح بدون أرقام!</li>
-  </ol>
-  <button class="btn y" id="go" style="font-size:18px;padding:12px 28px">ادخل الحديقة 🚪</button>
+  <div class="slide on"><div class="big">🌳🚪</div><p><b>أهلًا بك داخل الحديقة!</b><br>ستمشي بنفسك بين ست محطات، وكل محطة نبتة في مرحلة من دورة حياة النبات الزهري.</p></div>
+  <div class="slide"><div class="big">🕹️</div><p><b>١. تحرّك</b><br>على الجوال: حرّك الدائرة البيضاء في أسفل الشاشة.<br>على الكمبيوتر: <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span> أو الأسهم.</p></div>
+  <div class="slide"><div class="big">👆🔄</div><p><b>٢. انظر حولك 360°</b><br>اسحب بإصبعك على الشاشة لتدور في كل الاتجاهات، أو اضغط 📱 وحرّك جوالك.</p></div>
+  <div class="slide"><div class="big">🧭</div><p><b>٣. لا تضيع!</b><br>الخريطة الصغيرة تُريك مكانك، والسهم الأصفر يدلّك على المحطة التالية. اضغط رقم أي محطة وستمشي إليها وحدك.</p></div>
+  <div class="slide"><div class="big">🎯</div><p><b>مهمتك</b><br>١. زُر المحطات الست واستمع لكل مرحلة.<br>٢. ساعد النحلة 🐝 عند الزهرة.<br>٣. تحدّي الدورة: ستتبدّل أماكن المراحل، فتمشي إليها بالترتيب الصحيح.</p></div>
+  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <div class="row" style="justify-content:center"><button class="btn ghost" id="prev" hidden>→ السابق</button><button class="btn y" id="nextS" style="font-size:17px;padding:11px 26px">التالي ←</button></div>
 </div></div>
 
 <div id="end" hidden><div class="box">
@@ -72,128 +106,436 @@ html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"IBM 
   <p id="endTxt"></p>
   <div class="row" style="justify-content:center">
     <button class="btn y" id="again">🔁 أعد التحدّي</button>
-    <a class="btn" href="index.html">🪴 ضع النبتة على طاولتك (AR)</a>
+    <a class="btn" href="index.html" style="text-decoration:none">🪴 ضع النبتة على طاولتك (AR)</a>
   </div>
 </div></div>
+<div id="loading">🌱 نجهّز الحديقة…</div>
 
 <audio id="sfx" src="success.mp3" preload="auto"></audio>
 <audio id="voice" preload="none"></audio>
 <script type="module">
 import * as THREE from 'three';
-const $ = s => document.querySelector(s);
-const ST = [
- {k:'seed',n:'١. البذرة',t:'في داخل البذرة نبات صغير وغذاء يكفيه. تحتاج إلى الماء والهواء والتربة المناسبة لتستيقظ.'},
- {k:'sprout',n:'٢. الإنبات',t:'تنتفخ البذرة بالماء فيخرج الجذر أولًا إلى أسفل، ثم تشق الساق طريقها نحو الضوء.'},
- {k:'young',n:'٣. البادرة',t:'نبات صغير له أوراق خضراء تصنع الغذاء من ضوء الشمس، وجذور تمتص الماء.'},
- {k:'flower',n:'٤. الزهرة',t:'يكبر النبات وتظهر الزهرة. في الزهرة سداة تصنع حبوب اللقاح، ومدقة في وسطها.'},
- {k:'fruit',n:'٥. الثمرة',t:'بعد التلقيح تتحول الزهرة إلى ثمرة تحمي البذور التي بداخلها.'},
- {k:'newseeds',n:'٦. بذور جديدة',t:'تخرج البذور الجديدة من الثمرة وتسقط في التربة… فتبدأ الدورة من جديد! 🔁'},
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=s=>document.querySelector(s);
+const TAU=Math.PI*2;
+const ST=[
+ {k:'seed',n:'البذرة',t:'في داخل البذرة نبات صغير وغذاء يكفيه. تحتاج إلى الماء والهواء والتربة المناسبة لتستيقظ.',h:.9},
+ {k:'sprout',n:'الإنبات',t:'تنتفخ البذرة بالماء فيخرج الجذر أولًا إلى أسفل، ثم تشق الساق طريقها نحو الضوء.',h:1.15},
+ {k:'young',n:'البادرة',t:'نبات صغير له أوراق خضراء تصنع الغذاء من ضوء الشمس، وجذور تمتص الماء.',h:1.4},
+ {k:'flower',n:'الزهرة',t:'يكبر النبات وتظهر الزهرة. في الزهرة سداة تصنع حبوب اللقاح، ومدقة في وسطها.',h:1.75},
+ {k:'fruit',n:'الثمرة',t:'بعد التلقيح تتحول الزهرة إلى ثمرة تحمي البذور التي بداخلها.',h:1.6},
+ {k:'newseeds',n:'بذور جديدة',t:'تخرج البذور الجديدة من الثمرة وتسقط في التربة… فتبدأ الدورة من جديد! 🔁',h:1.3},
 ];
+const AR=n=>'٠١٢٣٤٥٦٧٨٩'[n];
+const R=9;            // نصف قطر دائرة المحطات
+const LIM=15.6;       // حدّ الحديقة
+const isTouch=matchMedia('(pointer:coarse)').matches;
 // ---------- المشهد ----------
-const canvas = $('#c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-const scene = new THREE.Scene();
-const cam = new THREE.PerspectiveCamera(75, 1, .1, 100);
-const tex = new THREE.TextureLoader().load('garden360.jpg', ()=>{ready=true;});
-tex.colorSpace = THREE.SRGBColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps=false;
-const mat = new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{map:{value:tex}},
+const canvas=$('#c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?2:2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const HORIZON=0xcdeeff;
+scene.fog=new THREE.Fog(HORIZON,34,95);
+const cam=new THREE.PerspectiveCamera(72,1,.08,300);
+let fov=72;
+// السماء
+const sky=new THREE.Mesh(new THREE.SphereGeometry(150,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+ uniforms:{top:{value:new THREE.Color(0x3d9be0)},hor:{value:new THREE.Color(HORIZON)},sun:{value:new THREE.Vector3(.55,.62,-.56).normalize()}},
  vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform sampler2D map;varying vec3 d;void main(){vec3 n=normalize(d);float lon=atan(n.x,-n.z);float lat=asin(clamp(n.y,-1.,1.));vec2 uv=vec2(lon/6.2831853+.5,.5+lat/3.1415927);gl_FragColor=texture2D(map,uv);\n#include <colorspace_fragment>\n}'});
-scene.add(new THREE.Mesh(new THREE.SphereGeometry(10,64,32), mat));
-let ready=false, yaw=0, pitch=-.08, fov=75, auto=true, gyroOn=false;
-function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();}
+ fragmentShader:'uniform vec3 top,hor,sun;varying vec3 d;void main(){vec3 n=normalize(d);float h=clamp(n.y,0.,1.);vec3 c=mix(hor,top,pow(h,.55));float s=max(dot(n,sun),0.);c+=vec3(1.,.93,.7)*(pow(s,900.)*2.+pow(s,24.)*.28);gl_FragColor=vec4(c,1.);}'}));
+scene.add(sky);
+// إضاءة
+scene.add(new THREE.HemisphereLight(0xdff3ff,0x5d8a3c,1.05));
+const sun=new THREE.DirectionalLight(0xfff1d6,2.1);
+sun.position.set(22,30,-22);sun.castShadow=true;
+const SM=isTouch?1024:2048;sun.shadow.mapSize.set(SM,SM);
+Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:5,far:90});sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
+scene.add(sun);
+// مواد وأدوات
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.85,metalness:0,flatShading:true},o));
+function rnd(a,b){return a+Math.random()*(b-a);}
+let seedv=7;function sr(){seedv=(seedv*16807)%2147483647;return (seedv-1)/2147483646;}
+function srr(a,b){return a+sr()*(b-a);}
+// الأرض: ملمس عشب حاد
+function grassTex(){
+  const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');
+  g.fillStyle='#62b04c';g.fillRect(0,0,1024,1024);
+  for(let i=0;i<9000;i++){const x=sr()*1024,y=sr()*1024,l=6+sr()*14;const h=95+sr()*35,s=45+sr()*25,li=30+sr()*28;
+    g.strokeStyle=`hsla(${h},${s}%,${li}%,.55)`;g.lineWidth=1+sr()*1.6;g.beginPath();g.moveTo(x,y);g.lineTo(x+(sr()-.5)*5,y-l);g.stroke();}
+  for(let i=0;i<260;i++){g.fillStyle=`hsla(${sr()<.5?52:330},80%,${70+sr()*20}%,.8)`;g.beginPath();g.arc(sr()*1024,sr()*1024,1.4+sr()*1.8,0,TAU);g.fill();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.repeat.set(30,30);return t;}
+const ground=new THREE.Mesh(new THREE.CircleGeometry(120,64),new THREE.MeshStandardMaterial({map:grassTex(),roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+// ممرات رملية: حلقة + أشعة نحو الأحواض
+const sand=new THREE.MeshStandardMaterial({color:0xecd9a6,roughness:1});
+const ring=new THREE.Mesh(new THREE.RingGeometry(R-1.1,R+1.1,96),sand);ring.rotation.x=-Math.PI/2;ring.position.y=.02;ring.receiveShadow=true;scene.add(ring);
+for(let i=0;i<6;i++){const a=i/6*TAU;const len=R-2.6-1.7;const p=new THREE.Mesh(new THREE.PlaneGeometry(1.5,len),sand);p.rotation.order='YXZ';p.rotation.set(-Math.PI/2,-a,0);
+  const mid=2.6+len/2;p.position.set(Math.sin(a)*mid,.025,-Math.cos(a)*mid);p.receiveShadow=true;scene.add(p);}
+// بركة في الوسط
+const pond=new THREE.Group();
+const water=new THREE.Mesh(new THREE.CircleGeometry(2.1,40),new THREE.MeshStandardMaterial({color:0x4fb3e8,roughness:.12,metalness:.15}));water.rotation.x=-Math.PI/2;water.position.y=.07;pond.add(water);
+for(let i=0;i<20;i++){const a=i/20*TAU;const s=new THREE.Mesh(new THREE.BoxGeometry(.7,.34,.5),M(i%2?0xb9b4a8:0xa8a398));s.position.set(Math.sin(a)*2.25,.16,-Math.cos(a)*2.25);s.rotation.y=-a;s.castShadow=s.receiveShadow=true;pond.add(s);}
+for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.CircleGeometry(.28,14,0,5.3),M(0x3f9a46,{flatShading:false}));l.rotation.x=-Math.PI/2;l.position.set(srr(-1.2,1.2),.09,srr(-1.2,1.2));pond.add(l);}
+scene.add(pond);
+// سياج الشجيرات
+function bushRing(rad,n,hs,col){
+  const geo=new THREE.IcosahedronGeometry(1,1);const im=new THREE.InstancedMesh(geo,M(0xffffff),n);im.castShadow=true;im.receiveShadow=true;
+  const d=new THREE.Object3D(),c=new THREE.Color();
+  for(let i=0;i<n;i++){const a=i/n*TAU+srr(-.03,.03);const r=rad+srr(-.5,.5);const s=srr(1.25,1.9)*hs;d.position.set(Math.sin(a)*r,s*.62,-Math.cos(a)*r);d.scale.set(s*1.15,s*.95,s*1.15);d.rotation.set(sr()*3,sr()*3,0);d.updateMatrix();im.setMatrixAt(i,d.matrix);
+   c.setHSL(srr(.25,.36),srr(.5,.65),srr(.26,.4));im.setColorAt(i,c);}
+  scene.add(im);}
+bushRing(17.4,72,1,0);bushRing(19.2,64,1.25,0);
+// أزهار على السياج
+{const n=150,im=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.17,0),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6}),n),d=new THREE.Object3D(),c=new THREE.Color();
+ const pal=[0xff7aa8,0xffd23f,0xffffff,0xc89bff,0xff9a4a];
+ for(let i=0;i<n;i++){const a=sr()*TAU,r=srr(15.9,16.7);d.position.set(Math.sin(a)*r,srr(.5,1.9),-Math.cos(a)*r);d.updateMatrix();im.setMatrixAt(i,d.matrix);c.setHex(pal[i%5]);im.setColorAt(i,c);}scene.add(im);}
+// أشجار بعيدة (أشجار مستديرة وتفاح)
+function tree(x,z,s,fruit){
+  const g=new THREE.Group();const tr=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.34*s,2.6*s,8),M(0x7b5230));tr.position.y=1.3*s;tr.castShadow=true;g.add(tr);
+  const cols=[0x3f9e45,0x4fae4f,0x37923f];
+  for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.IcosahedronGeometry((1.7-.18*i)*s,1),M(cols[i%3]));f.position.set(srr(-.7,.7)*s,(3+.9*i)*s,srr(-.7,.7)*s);f.castShadow=true;g.add(f);}
+  if(fruit){for(let i=0;i<9;i++){const a=sr()*TAU,h=srr(2.4,4.4)*s;const ap=new THREE.Mesh(new THREE.SphereGeometry(.17*s,8,8),M(0xe23b3b,{flatShading:false}));ap.position.set(Math.sin(a)*1.5*s,h,Math.cos(a)*1.5*s);g.add(ap);}}
+  g.position.set(x,0,z);scene.add(g);}
+for(let i=0;i<22;i++){const a=i/22*TAU+srr(-.1,.1),r=srr(22,32);tree(Math.sin(a)*r,-Math.cos(a)*r,srr(1,1.5),i%3===0);}
+// عشب وأزهار صغيرة داخل الحديقة
+{const n=900,blade=new THREE.ConeGeometry(.05,.4,3),im=new THREE.InstancedMesh(blade,M(0x4a9a3a,{flatShading:false}),n),d=new THREE.Object3D(),c=new THREE.Color();
+ for(let i=0;i<n;i++){const a=sr()*TAU,r=Math.sqrt(sr())*16;if(Math.abs(r-R)<1.25||r<2.6)continue;d.position.set(Math.sin(a)*r,.18,-Math.cos(a)*r);d.scale.setScalar(srr(.8,1.8));d.rotation.set(srr(-.2,.2),sr()*3,srr(-.2,.2));d.updateMatrix();im.setMatrixAt(i,d.matrix);c.setHSL(srr(.22,.33),.6,srr(.3,.45));im.setColorAt(i,c);}
+ scene.add(im);}
+{const n=260,stem=new THREE.CylinderGeometry(.015,.015,.5,4),head=new THREE.IcosahedronGeometry(.1,0),s=new THREE.InstancedMesh(stem,M(0x3c8a35),n),h=new THREE.InstancedMesh(head,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5}),n),d=new THREE.Object3D(),c=new THREE.Color(),pal=[0xff6f9c,0xffd23f,0xffffff,0xb98bff,0xff8f3a,0x6ec6ff];
+ for(let i=0;i<n;i++){let a,r,x,z;do{a=sr()*TAU;r=srr(3,16);x=Math.sin(a)*r;z=-Math.cos(a)*r;}while(Math.abs(r-R)<1.4);const ht=srr(.4,.75);d.position.set(x,ht/2,z);d.scale.set(1,ht/.5,1);d.rotation.set(0,0,0);d.updateMatrix();s.setMatrixAt(i,d.matrix);d.position.y=ht+.04;d.scale.setScalar(srr(.9,1.5));d.updateMatrix();h.setMatrixAt(i,d.matrix);c.setHex(pal[i%6]);h.setColorAt(i,c);}
+ scene.add(s,h);}
+// غيوم
+const clouds=[];
+{const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');
+ for(let i=0;i<9;i++){const x=40+sr()*176,y=50+sr()*30,r=24+sr()*30;const gr=g.createRadialGradient(x,y,2,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,128);}
+ const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;
+ for(let i=0;i<9;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,opacity:.9,depthWrite:false,fog:false}));const a=i/9*TAU;sp.position.set(Math.sin(a)*90,srr(32,52),-Math.cos(a)*90);sp.scale.set(srr(40,60),srr(18,26),1);sp.userData.a=a;sp.userData.sp=srr(.0015,.004);scene.add(sp);clouds.push(sp);}}
+// ---------- الأحواض (المحطات) ----------
+const slots=[];   // موضع كل محطة
+const rimMat=M(0xb9b4a8);
+for(let i=0;i<6;i++){
+  const a=i/6*TAU,x=Math.sin(a)*R,z=-Math.cos(a)*R;
+  const g=new THREE.Group();g.position.set(x,0,z);
+  const soil=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.5,.34,32),M(0x6b4423,{flatShading:false,roughness:1}));soil.position.y=.17;soil.castShadow=soil.receiveShadow=true;g.add(soil);
+  for(let k=0;k<14;k++){const b=k/14*TAU;const st=new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.36),k%2?rimMat:M(0xa49f93));st.position.set(Math.sin(b)*1.5,.2,Math.cos(b)*1.5);st.rotation.y=b;st.castShadow=true;g.add(st);}
+  const glow=new THREE.Mesh(new THREE.TorusGeometry(1.75,.05,8,48),new THREE.MeshBasicMaterial({color:0xffd23f}));glow.rotation.x=-Math.PI/2;glow.position.y=.06;glow.visible=false;g.add(glow);
+  const holder=new THREE.Group();holder.position.y=.32;g.add(holder);
+  scene.add(g);
+  slots.push({i,x,z,g,holder,glow,stage:i,model:null});
+}
+// تحميل المجسمات
+const loader=new GLTFLoader();
+const models=[];let loaded=0;
+ST.forEach((s,i)=>{
+  loader.load(s.k+'.glb',gl=>{
+    const m=gl.scene;m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material&&o.material.map)o.material.map.anisotropy=8;}});
+    const box=new THREE.Box3().setFromObject(m),size=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
+    const sc=s.h/Math.max(size.y,.001);m.scale.setScalar(sc);
+    m.position.set(-ctr.x*sc,-box.min.y*sc,-ctr.z*sc);
+    const w=new THREE.Group();w.add(m);models[i]=w;slots[i].holder.add(w);slots[i].model=w;
+    if(++loaded===6)$('#loading').hidden=true;
+  },undefined,()=>{ // لو فشل التحميل نضع شكلًا بسيطًا
+    const w=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.4,16,12),M(0x57b05b));b.position.y=.5;w.add(b);models[i]=w;slots[i].holder.add(w);slots[i].model=w;
+    if(++loaded===6)$('#loading').hidden=true;});
+});
+setTimeout(()=>{$('#loading').hidden=true;},9000);
+// ---------- كائنات حيّة: فراشات ونحل ----------
+const flyers=[];
+function wingMat(c){return new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});}
+function butterfly(col){
+  const g=new THREE.Group();const wg=new THREE.PlaneGeometry(.26,.2);wg.translate(.13,0,0);
+  const l=new THREE.Mesh(wg,wingMat(col)),r=new THREE.Mesh(wg,wingMat(col));r.scale.x=-1;l.rotation.x=r.rotation.x=-Math.PI/2;g.add(l,r);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.22,5),M(0x2a2a2a));body.rotation.x=Math.PI/2;g.add(body);g.userData={l,r};scene.add(g);return g;}
+function bee(scale=1){
+  const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),M(0xffcf1f,{flatShading:false}));b.scale.set(1,.85,1.4);g.add(b);
+  for(const z of[-.03,.05]){const s=new THREE.Mesh(new THREE.TorusGeometry(.085,.017,6,12),M(0x222222,{flatShading:false}));s.position.z=z;g.add(s);}
+  const wg=new THREE.PlaneGeometry(.12,.07);wg.translate(.06,0,0);const wm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,side:THREE.DoubleSide});
+  const l=new THREE.Mesh(wg,wm),r=new THREE.Mesh(wg,wm);r.scale.x=-1;l.position.y=r.position.y=.09;l.rotation.x=r.rotation.x=-Math.PI/2;g.add(l,r);g.userData={l,r};g.scale.setScalar(scale);scene.add(g);return g;}
+const bcol=[0xff8fb5,0xffcf3f,0x8ecbff,0xffffff,0xc89bff,0xffa04a];
+for(let i=0;i<9;i++){const a=srr(0,TAU),r=srr(3,14);flyers.push({o:butterfly(bcol[i%6]),cx:Math.sin(a)*r,cz:-Math.cos(a)*r,rad:srr(1.5,3.2),sp:srr(.25,.5),ph:srr(0,TAU),h:srr(1.1,2.2),kind:'bf'});}
+for(let i=0;i<6;i++){const k=i;flyers.push({o:bee(1),cx:slots[k].x,cz:slots[k].z,rad:srr(1.1,2),sp:srr(.9,1.4),ph:srr(0,TAU),h:srr(1.6,2.5),kind:'bee'});}
+// نحلة المهمة (قرب الزهرة)
+const qbee=bee(2.2);qbee.visible=false;
+const qbeeGlow=new THREE.Mesh(new THREE.SphereGeometry(.55,16,12),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.28,depthWrite:false}));qbee.add(qbeeGlow);
+// غبار الطلع
+const pollen=(()=>{const n=90,pos=new Float32Array(n*3),sd=[];for(let i=0;i<n;i++){sd.push([sr()*TAU,srr(.2,1.1),sr()*3]);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffe066,size:.09,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending}));p.frustumCulled=false;scene.add(p);return {p,sd,pos,n};})();
+// شعاع المحطة المطلوبة
+const beacon=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,9,16,1,true),new THREE.MeshBasicMaterial({color:0xffe066,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));beacon.position.y=4.5;beacon.visible=false;scene.add(beacon);
+const bring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.09,8,40),new THREE.MeshBasicMaterial({color:0xffe066}));bring.rotation.x=-Math.PI/2;bring.position.y=.12;bring.visible=false;scene.add(bring);
+// ---------- اللاعب والحركة ----------
+const P={x:0,z:5.9,yaw:0,pitch:-.06,vx:0,vz:0,bob:0};
+const EYE=1.45;
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=fov+(innerHeight>innerWidth?10:0);cam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
-// ---------- السحب والتكبير ----------
-let drag=null;
-canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw,pitch};auto=false;$('#hint').hidden=true;canvas.setPointerCapture(e.pointerId);});
-canvas.addEventListener('pointermove',e=>{if(!drag||gyroOn)return;const k=fov/innerHeight*Math.PI/180;yaw=drag.yaw-(e.clientX-drag.x)*k;pitch=Math.max(-1.4,Math.min(1.4,drag.pitch+(e.clientY-drag.y)*k));});
-canvas.addEventListener('pointerup',()=>drag=null);
-canvas.addEventListener('wheel',e=>{fov=Math.max(40,Math.min(95,fov+e.deltaY*.05));cam.fov=fov;cam.updateProjectionMatrix();},{passive:true});
-// ---------- الجيروسكوب ----------
-let g0=null;
-if('DeviceOrientationEvent' in window && matchMedia('(pointer:coarse)').matches) $('#gyro').hidden=false;
+// النظر بالسحب
+let drag=null,looked=false;
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:P.yaw,pitch:P.pitch};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!drag||gyroOn)return;const k=cam.fov/innerHeight*Math.PI/180*1.05;const ny=drag.yaw-(e.clientX-drag.x)*k;if(Math.abs(ny-P.yaw)>.02)looked=true;P.yaw=ny;P.pitch=Math.max(-1.35,Math.min(1.35,drag.pitch+(e.clientY-drag.y)*k));walkTo=walkTo&&null;});
+canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+canvas.addEventListener('wheel',e=>{fov=Math.max(48,Math.min(92,fov+e.deltaY*.05));resize();},{passive:true});
+// لوحة المفاتيح
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='Enter'||e.code==='KeyE'){if(!$('#act').hidden)$('#act').click();}});
+addEventListener('keyup',e=>{keys[e.code]=false;});
+// عصا التحكم
+const joy={x:0,y:0,id:null};
+const joyEl=$('#joy'),knob=$('#knob');
+function joySet(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}joy.x=dx;joy.y=dy;knob.style.transform=`translate(${dx*34}px,${dy*34}px)`;}
+joyEl.addEventListener('pointerdown',e=>{joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);joySet(e);e.stopPropagation();});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joySet(e);});
+const joyEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;knob.style.transform='';}};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+// الجيروسكوب
+let gyroOn=false,g0=null;
+if('DeviceOrientationEvent' in window&&isTouch)$('#gyro').hidden=false;
 $('#gyro').onclick=async()=>{
   if(typeof DeviceOrientationEvent.requestPermission==='function'){try{if(await DeviceOrientationEvent.requestPermission()!=='granted')return;}catch{return;}}
-  gyroOn=!gyroOn;g0=null;$('#gyro').textContent=gyroOn?'✋ اسحب بإصبعك':'📱 حرّك جوالك';auto=false;
+  gyroOn=!gyroOn;g0=null;$('#gyro').textContent=gyroOn?'✋ اسحب بإصبعك':'📱 حرّك جوالك';
 };
-addEventListener('deviceorientation',e=>{if(!gyroOn||e.alpha==null)return;const a=e.alpha*Math.PI/180,b=e.beta*Math.PI/180;if(g0==null)g0=a+yaw;yaw=g0-a;pitch=Math.max(-1.4,Math.min(1.4,b-Math.PI/2));});
+addEventListener('deviceorientation',e=>{if(!gyroOn||e.alpha==null)return;const a=e.alpha*Math.PI/180,b=e.beta*Math.PI/180;if(g0==null)g0=a+P.yaw;P.yaw=g0-a;P.pitch=Math.max(-1.35,Math.min(1.35,b-Math.PI/2));looked=true;});
 $('#fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();};
-// ---------- النقاط التفاعلية ----------
-const dirOf=(lon,lat)=>new THREE.Vector3(Math.cos(lat)*Math.sin(lon),Math.sin(lat),-Math.cos(lat)*Math.cos(lon));
-const spots=[];
-ST.forEach((s,i)=>{const el=document.createElement('div');el.className='hs';el.textContent=i+1;el.title=s.n;$('#hsLayer').append(el);spots.push({el,v:dirOf(i/6*Math.PI*2,-.06),i});el.onclick=()=>tapStage(i);});
-const bee={el:Object.assign(document.createElement('div'),{className:'hs bee',textContent:'🐝',hidden:true}),v:dirOf(Math.PI+.13,-.02)};
-$('#hsLayer').append(bee.el);bee.el.onclick=openBee;
-const tmp=new THREE.Vector3();
-function place(o){tmp.copy(o.v).applyMatrix4(cam.matrixWorldInverse);if(tmp.z>-0.05){o.el.style.display='none';return;}tmp.copy(o.v).project(cam);o.el.style.display='';o.el.style.left=((tmp.x+1)/2*innerWidth)+'px';o.el.style.top=((1-tmp.y)/2*innerHeight)+'px';}
-// ---------- البطاقة والصوت ----------
+// ---------- الصوت ----------
 const voice=$('#voice'),sfx=$('#sfx');
-function playV(src){voice.src=src;voice.currentTime=0;voice.play().catch(()=>{});}
-function win(){sfx.currentTime=0;sfx.play().catch(()=>{});}
-let cardAudio=null;
-function card(t,p,x='',audio=null){$('#cT').textContent=t;$('#cP').textContent=p;$('#cX').innerHTML=x;cardAudio=audio;$('#cPlay').hidden=!audio;$('#card').classList.add('show');if(audio)playV(audio);}
+let muted=false;
+function playV(src){if(muted)return;voice.src=src;voice.currentTime=0;voice.play().catch(()=>{});}
+function win(){if(muted)return;sfx.currentTime=0;sfx.play().catch(()=>{});}
+// أجواء الحديقة: رياح خفيفة وزقزقة
+let AC=null,windG=null;
+function startAmbient(){
+  if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch{return;}
+  const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*3;}
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=520;windG=AC.createGain();windG.gain.value=.12;src.connect(f);f.connect(windG);windG.connect(AC.destination);src.start();
+  const chirp=()=>{if(!AC||muted)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';const b=rnd(2200,3600);o.frequency.setValueAtTime(b,t);o.frequency.exponentialRampToValueAtTime(b*1.35,t+.08);o.frequency.exponentialRampToValueAtTime(b*.9,t+.18);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.22);if(Math.random()<.6)setTimeout(()=>{if(AC&&!muted){const t2=AC.currentTime,o2=AC.createOscillator(),g2=AC.createGain();o2.frequency.setValueAtTime(b*1.1,t2);o2.frequency.exponentialRampToValueAtTime(b*1.5,t2+.07);g2.gain.setValueAtTime(.02,t2);g2.gain.exponentialRampToValueAtTime(.0005,t2+.15);o2.connect(g2);g2.connect(AC.destination);o2.start(t2);o2.stop(t2+.17);}},170);};
+  setInterval(chirp,2600);
+}
+$('#snd').onclick=()=>{muted=!muted;$('#snd').textContent=muted?'🔇':'🔊';if(windG)windG.gain.value=muted?0:.12;if(muted)voice.pause();};
+// ---------- البطاقة ----------
+let cardAudio=null,afterClose=null,cardOpen=false;
+function card(t,p,x='',audio=null){$('#cT').textContent=t;$('#cP').textContent=p;$('#cX').innerHTML=x;cardAudio=audio;$('#cPlay').hidden=!audio;$('#card').classList.add('show');cardOpen=true;if(audio)playV(audio);}
 $('#cPlay').onclick=()=>cardAudio&&playV(cardAudio);
-$('#cClose').onclick=()=>{$('#card').classList.remove('show');voice.pause();afterClose&&afterClose();afterClose=null;};
-let afterClose=null;
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800);}
-// ---------- المرحلة ١: الاستكشاف ----------
-let mode='explore';const seen=new Set();let beeDone=false;
-function tapStage(i){
-  if(mode==='challenge')return chTap(i);
-  const s=ST[i];seen.add(i);spots[i].el.classList.add('seen');
-  [...document.querySelectorAll('#prog i')][i].classList.add('on');$('#cnt').textContent=seen.size;
-  turnTo(i/6*Math.PI*2);
-  card(s.n,s.t,'',`stage-${s.k}.mp3`);
-  if(i===3&&!beeDone){bee.el.hidden=false;toast('ظهرت نحلة قرب الزهرة 🐝 ساعدها!');}
-  afterClose=checkUnlock;
+$('#cClose').onclick=()=>{$('#card').classList.remove('show');cardOpen=false;voice.pause();const f=afterClose;afterClose=null;f&&f();};
+function toast(t,ms=2000){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms);}
+// ---------- العلامات ----------
+const hsLayer=$('#hsLayer');
+slots.forEach(s=>{const el=document.createElement('div');el.className='hs';el.innerHTML='<span></span><small></small>';hsLayer.append(el);s.el=el;s.v=new THREE.Vector3(s.x,2.55,s.z);el.onclick=()=>goTo(s);});
+const beeHs=Object.assign(document.createElement('div'),{className:'hs bee',textContent:'🐝',hidden:true});hsLayer.append(beeHs);
+beeHs.onclick=()=>{if(!beeTarget)return;goToPoint(beeTarget.x,beeTarget.z,()=>openBee());};
+const tmp=new THREE.Vector3();
+function place(el,v){tmp.copy(v).applyMatrix4(cam.matrixWorldInverse);if(tmp.z>-.2){el.style.display='none';return false;}tmp.copy(v).project(cam);el.style.display='';el.style.left=((tmp.x+1)/2*innerWidth)+'px';el.style.top=((1-tmp.y)/2*innerHeight)+'px';return true;}
+// ---------- المشي التلقائي ----------
+let walkTo=null;
+function goToPoint(x,z,cb){walkTo={x,z,cb};}
+function goTo(s){
+  if(cardOpen||mode==='done')return;
+  const d=Math.hypot(P.x-s.x,P.z-s.z);
+  if(d<3.5){arrive(s);return;}
+  const ux=(P.x-s.x)/d,uz=(P.z-s.z)/d;
+  goToPoint(s.x+ux*2.7,s.z+uz*2.7,()=>{faceTo(s.x,s.z);arrive(s);});
+}
+let faceT=null;function faceTo(x,z){faceT=Math.atan2(x-P.x,-(z-P.z));}
+// ---------- الحالة ----------
+let mode='explore';const seen=new Set();let beeDone=false;let beeTarget=null;
+let next=0,errors=0,t0=0;
+const prog=[...document.querySelectorAll('#prog i')];
+function markProg(i,on){prog[i].classList.toggle('on',on);}
+function setMission(t,s=''){$('#mission').innerHTML=t+(s?`<small>${s}</small>`:'');}
+function nearestSlot(){let b=null,bd=1e9;slots.forEach(s=>{const d=Math.hypot(P.x-s.x,P.z-s.z);if(d<bd){bd=d;b=s;}});return {s:b,d:bd};}
+function targetInfo(){ // الهدف الحالي للتوجيه
+  if(mode==='explore'){
+    if(seen.size<6){for(let i=0;i<6;i++)if(!seen.has(i))return {x:slots[i].x,z:slots[i].z,slot:slots[i]};}
+    if(!beeDone&&beeTarget)return {x:beeTarget.x,z:beeTarget.z};
+  }
+  if(mode==='challenge'){ // لا نكشف المكان الصحيح: نشير فقط للأقرب غير المنجز
+    return null;
+  }
+  return null;
+}
+function refreshMission(){
+  if(mode==='explore'){
+    if(seen.size<6){const nx=[...Array(6).keys()].find(i=>!seen.has(i));setMission(`المهمة ١: زُر المحطات الست (${seen.size}/6)`,`اتجه إلى الدائرة الحمراء رقم ${AR(nx+1)||nx+1} — أو اضغط أي رقم لتمشي إليه`);}
+    else if(!beeDone){setMission('المهمة ٢: النحلة 🐝 تنتظرك عند الزهرة','اتبع السهم الأصفر ثم اضغط النحلة');}
+  }else if(mode==='challenge'){
+    setMission(`المهمة ٣: تحدّي الدورة (${next}/6)`,next===0?'تبدّلت أماكن المراحل! اذهب إلى المرحلة التي ينام فيها النبات الصغير 😴':`أحسنت! أين المرحلة رقم ${next+1}؟ (بعد «${ST[next-1].n}»)`);
+  }
+}
+function updateLabels(){
+  const tg=targetInfo();
+  slots.forEach(s=>{
+    const st=ST[s.stage];
+    const span=s.el.querySelector('span'),sm=s.el.querySelector('small');
+    if(mode==='challenge'){ if(!s.done){span.textContent='؟';sm.textContent='أي مرحلة هذه؟';}else{span.textContent='✔';sm.textContent=st.n;} }
+    else {span.textContent=s.stage+1;sm.textContent=st.n;}
+    s.el.classList.toggle('seen',mode==='explore'&&seen.has(s.stage));
+    s.el.classList.toggle('ok',mode==='challenge'&&!!s.done);
+    s.el.classList.toggle('next',!!(tg&&tg.slot===s));
+  });
+}
+function arrive(s){
+  if(cardOpen)return;
+  if(mode==='explore'){
+    const st=ST[s.stage];seen.add(s.stage);markProg(s.stage,true);$('#cnt').textContent=seen.size;s.glow.visible=true;
+    card(`${s.stage+1}. ${st.n}`,st.t,'',`stage-${st.k}.mp3`);
+    if(s.stage===3&&!beeDone){beeTarget={x:s.x+1.2,z:s.z-.6};qbee.visible=true;beeHs.hidden=false;toast('ظهرت نحلة قرب الزهرة 🐝 ساعدها!');}
+    afterClose=()=>{refreshMission();updateLabels();checkUnlock();};
+    tipOff();
+  }else if(mode==='challenge'){chPick(s);}
 }
 function openBee(){
+  if(cardOpen)return;
   card('🐝 ساعد النحلة','حملت النحلة حبوب اللقاح على جسمها. إلى أين يجب أن تنقلها حتى تتكوّن البذور؟',
-   `<div class="row"><button class="opt" data-a="0">من المدقة إلى الجذر</button><button class="opt" data-a="1">من السداة إلى المدقة</button><button class="opt" data-a="0">من الورقة إلى الساق</button><button class="opt" data-a="0">من الثمرة إلى التربة</button></div><div class="fb" id="beeFb"></div>`,'pollination.mp3');
+   `<div class="row"><button class="opt" data-a="0">من المدقة إلى الجذر</button><button class="opt" data-a="1">من السداة إلى المدقة</button><button class="opt" data-a="0">من الورقة إلى الساق</button></div><div class="fb" id="beeFb"></div>`,null);
   document.querySelectorAll('#cX .opt').forEach(b=>b.onclick=()=>{
-    if(b.dataset.a==='1'){b.classList.add('right');$('#beeFb').textContent='✔ صحيح! هذا هو التلقيح، وبدونه لا تتكوّن بذور.';win();beeDone=true;bee.el.hidden=true;afterClose=checkUnlock;}
+    if(b.dataset.a==='1'){b.classList.add('right');$('#beeFb').textContent='✔ صحيح! هذا هو التلقيح، وبدونه لا تتكوّن بذور.';win();beeDone=true;qbee.visible=false;beeHs.hidden=true;beeTarget=null;afterClose=()=>{refreshMission();checkUnlock();};}
     else{b.classList.add('wrong');$('#beeFb').textContent='✖ فكّر: حبوب اللقاح تُصنع في السداة… وأين تتكوّن البذور؟';}
   });
 }
 function checkUnlock(){
   if(mode!=='explore')return;
-  if(seen.size===6&&beeDone){toast('🔓 فُتح تحدّي الدورة!');setTimeout(startChallenge,900);}
-  else if(seen.size===6&&!beeDone){toast('بقي سؤال النحلة 🐝 عند الزهرة');turnTo(Math.PI);}
+  if(seen.size===6&&beeDone){toast('🔓 فُتح تحدّي الدورة!');setTimeout(startChallenge,1100);}
+  else if(seen.size===6&&!beeDone){refreshMission();toast('بقي سؤال النحلة 🐝 عند الزهرة');}
 }
-// ---------- المرحلة ٢: تحدّي الدورة ----------
-let next=0,errors=0,t0=0;
+// ---------- تحدّي الدورة ----------
 function startChallenge(){
   mode='challenge';next=0;errors=0;t0=performance.now();
-  spots.forEach(s=>{s.el.className='hs';s.el.textContent='؟';});
-  document.querySelectorAll('#prog i').forEach(x=>x.classList.remove('on'));
+  // نبدّل أماكن المراحل عشوائيًا
+  let perm;do{perm=[0,1,2,3,4,5].sort(()=>Math.random()-.5);}while(perm.every((v,i)=>v===i)||perm[0]===0);
+  slots.forEach((s,i)=>{s.stage=perm[i];s.done=false;s.glow.visible=false;s.holder.remove(s.model);});
+  slots.forEach(s=>{const m=models[s.stage];s.holder.add(m);s.model=m;});
+  prog.forEach((_,i)=>markProg(i,false));
   $('#mode').innerHTML='تحدّي الدورة: <span id="cnt">0</span>/6';
-  card('🔁 تحدّي الدورة','الأرقام اختفت! اضغط النباتات بالترتيب الصحيح لدورة الحياة، ابدأ من أول مرحلة.','',null);
-  yaw=Math.random()*6.28;
+  card('🔁 تحدّي الدورة','تبدّلت أماكن النباتات! الأرقام اختفت. امشِ إلى المراحل بالترتيب الصحيح لدورة الحياة، وابدأ من أول مرحلة. اقترب من النبتة واضغط «هذه هي».','',null);
+  afterClose=()=>{refreshMission();updateLabels();};
+  updateLabels();
 }
-function chTap(i){
-  if(i===next){spots[i].el.classList.add('ok');spots[i].el.textContent='✔';document.querySelectorAll('#prog i')[i].classList.add('on');next++;$('#cnt').textContent=next;win();toast(ST[i].n);
-    if(next===6)setTimeout(finish,700);}
-  else{errors++;spots[i].el.classList.remove('bad');void spots[i].el.offsetWidth;spots[i].el.classList.add('bad');toast(next===0?'ابدأ من المرحلة التي ينام فيها النبات الصغير 😴':'ليست هذه… ماذا يأتي بعد '+ST[next-1].n.slice(3)+'؟');}
+function chPick(s){
+  if(s.done){toast('هذه المرحلة أنجزتها ✔');return;}
+  if(s.stage===next){s.done=true;s.glow.visible=true;markProg(next,true);next++;$('#cnt').textContent=next;win();toast(`✔ ${ST[s.stage].n}`);updateLabels();if(next<6)refreshMission();if(next===6){setMission('أنهيت الدورة! 🎉');setTimeout(finish,900);}}
+  else{errors++;s.el.classList.remove('bad');void s.el.offsetWidth;s.el.classList.add('bad');toast(next===0?'ابدأ من المرحلة التي ينام فيها النبات الصغير 😴':'ليست هذه المرحلة التالية، فكّر في الترتيب 🔄');}
 }
 function finish(){
-  const sec=Math.round((performance.now()-t0)/1000),score=Math.max(0,10-errors*2);
+  mode='done';const sec=Math.round((performance.now()-t0)/1000),score=Math.max(0,10-errors*2);
   $('#stars').textContent='⭐'.repeat(score>=8?3:score>=5?2:1);
-  $('#endTxt').innerHTML=`رتّبت الدورة في <b>${sec}</b> ثانية مع <b>${errors}</b> محاولة خاطئة.<br>درجتك: <b>${score} / 10</b> ${score>=8?'– حققت معيار الهدف 🎯':'– أعد المحاولة لتصل إلى 8 من 10'}`;
+  $('#endTxt').innerHTML=`رتّبت الدورة في <b>${sec}</b> ثانية مع <b>${errors}</b> محاولة خاطئة.<br>درجتك: <b>${score} / 10</b> ${score>=8?'– حققت معيار الهدف 🎯':'– أعد المحاولة لتتحسّن 💪'}`;
   $('#end').hidden=false;
 }
 $('#again').onclick=()=>{$('#end').hidden=true;startChallenge();};
-// ---------- الحركة ----------
-let tgt=null;function turnTo(l){tgt=l;}
-$('#go').onclick=()=>{$('#intro').hidden=true;voice.src='stage-seed.mp3';voice.load();setTimeout(()=>$('#hint').hidden=true,6000);};
-function loop(){
-  requestAnimationFrame(loop);
-  if(tgt!=null&&!gyroOn){let d=((tgt-yaw+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;yaw+=d*.08;if(Math.abs(d)<.01)tgt=null;}
-  else if(auto)yaw+=.0012;
-  cam.rotation.set(0,0,0);cam.rotation.order='YXZ';cam.rotation.y=-yaw;cam.rotation.x=pitch;cam.updateMatrixWorld();
-  spots.forEach(place);if(!bee.el.hidden)place(bee);
+// زر الإجراء قرب المحطة
+const act=$('#act');let actSlot=null;
+act.onclick=()=>{if(cardOpen||!actSlot)return;if(actSlot==='bee'){openBee();}else arrive(actSlot);};
+function updateAct(){
+  if(cardOpen||mode==='done'||!started){act.hidden=true;actSlot=null;return;}
+  if(beeTarget&&!beeDone&&Math.hypot(P.x-beeTarget.x,P.z-beeTarget.z)<3.4){act.hidden=false;act.textContent='🐝 ساعد النحلة';actSlot='bee';return;}
+  const {s,d}=nearestSlot();
+  if(d<3.1){
+    if(mode==='explore'&&(!seen.has(s.stage)||true)){act.hidden=false;act.textContent=`📖 تعرّف على «${ST[s.stage].n}»`;actSlot=s;return;}
+    if(mode==='challenge'&&!s.done){act.hidden=false;act.textContent='✔ هذه هي المرحلة التالية';act.className='btn y';actSlot=s;return;}
+  }
+  act.hidden=true;actSlot=null;
+}
+// ---------- نصائح تدريجية ----------
+let tipStage=0,moved=false;
+const tip=$('#tip');
+function tipSet(t){tip.textContent=t;tip.hidden=false;}
+function tipOff(){tip.hidden=true;tipStage=9;}
+function updateTip(){
+  if(!started||tipStage>=9)return;
+  if(tipStage===0){tipSet(isTouch?'👈 حرّك الدائرة البيضاء لتمشي':'⌨️ اضغط W A S D أو الأسهم لتمشي');if(moved){tipStage=1;}}
+  else if(tipStage===1){tipSet(isTouch?'👆 اسحب الشاشة لتنظر حولك 360°':'🖱️ اسحب بالفأرة لتنظر حولك 360°');if(looked)tipStage=2;}
+  else if(tipStage===2){tipSet('🎯 اتبع السهم الأصفر نحو الدائرة الحمراء رقم ١');if(seen.size>0||nearestSlot().d<3.6){tipOff();}}
+}
+// ---------- مقدّمة تعليمية ----------
+let started=false,slide=0;
+const slides=[...document.querySelectorAll('.slide')],dots=[...document.querySelectorAll('#dots i')];
+function showSlide(n){slide=n;slides.forEach((s,i)=>s.classList.toggle('on',i===n));dots.forEach((d,i)=>d.classList.toggle('on',i===n));$('#prev').hidden=n===0;$('#nextS').textContent=n===slides.length-1?'ادخل الحديقة 🚪':'التالي ←';}
+$('#nextS').onclick=()=>{if(slide<slides.length-1)showSlide(slide+1);else{$('#intro').hidden=true;started=true;startAmbient();voice.src='stage-seed.mp3';voice.load();refreshMission();updateLabels();}};
+$('#prev').onclick=()=>showSlide(Math.max(0,slide-1));
+$('#help').onclick=()=>{started=false;$('#intro').hidden=false;showSlide(0);};
+// ---------- الحلقة ----------
+const clock=new THREE.Clock();
+let mapT=0;
+function step(dt){
+  // مدخلات الحركة
+  let fx=0,fz=0,turn=0;
+  if(started&&!cardOpen){
+    if(keys.KeyW||keys.ArrowUp)fz+=1;if(keys.KeyS||keys.ArrowDown)fz-=1;if(keys.KeyD)fx+=1;if(keys.KeyA)fx-=1;
+    if(keys.ArrowLeft)turn-=1;if(keys.ArrowRight)turn+=1;
+    fx+=joy.x;fz+=-joy.y;
+  }
+  const manual=Math.abs(fx)+Math.abs(fz)>.08;
+  if(manual){walkTo=null;faceT=null;moved=true;}
+  P.yaw+=turn*1.8*dt;
+  let wx=0,wz=0;
+  if(walkTo&&!cardOpen){
+    const dx=walkTo.x-P.x,dz=walkTo.z-P.z,d=Math.hypot(dx,dz);
+    if(d<.35){const cb=walkTo.cb;walkTo=null;cb&&cb();}
+    else{const want=Math.atan2(dx,-dz);let df=((want-P.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;P.yaw+=df*Math.min(1,dt*5);wx=dx/d;wz=dz/d;moved=true;}
+  }else if(faceT!=null){let df=((faceT-P.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;P.yaw+=df*Math.min(1,dt*5);if(Math.abs(df)<.02)faceT=null;}
+  let speed=(keys.ShiftLeft||keys.ShiftRight)?6:3.6;
+  if(manual){const l=Math.hypot(fx,fz);const nx=fx/Math.max(1,l),nz=fz/Math.max(1,l);
+    wx=Math.cos(P.yaw)*nx+Math.sin(P.yaw)*nz;wz=Math.sin(P.yaw)*nx-Math.cos(P.yaw)*nz;const m=Math.min(1,l);wx*=m;wz*=m;}
+  const tvx=wx*speed,tvz=wz*speed;
+  P.vx+=(tvx-P.vx)*Math.min(1,dt*9);P.vz+=(tvz-P.vz)*Math.min(1,dt*9);
+  P.x+=P.vx*dt;P.z+=P.vz*dt;
+  // التصادم: حدّ الحديقة، الأحواض، البركة
+  let r=Math.hypot(P.x,P.z);if(r>LIM){P.x*=LIM/r;P.z*=LIM/r;}
+  if(r<2.9){const k=2.9/Math.max(r,.001);P.x*=k;P.z*=k;}
+  slots.forEach(s=>{const dx=P.x-s.x,dz=P.z-s.z,d=Math.hypot(dx,dz);if(d<1.85){const k=1.85/Math.max(d,.001);P.x=s.x+dx*k;P.z=s.z+dz*k;}});
+  const sp=Math.hypot(P.vx,P.vz);P.bob+=sp*dt*2.6;
+  // الكاميرا
+  cam.position.set(P.x,EYE+Math.sin(P.bob)*.035*Math.min(1,sp/2),P.z);
+  cam.rotation.order='YXZ';cam.rotation.y=-P.yaw;cam.rotation.x=P.pitch;
+}
+function frame(){
+  requestAnimationFrame(frame);
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  step(dt);cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+  // حركة العالم
+  slots.forEach((s,i)=>{if(s.model){s.model.rotation.y+=dt*.5;s.model.position.y=Math.sin(t*1.6+i)*.04;}});
+  clouds.forEach(c=>{c.userData.a+=c.userData.sp*dt;c.position.x=Math.sin(c.userData.a)*90;c.position.z=-Math.cos(c.userData.a)*90;});
+  flyers.forEach(f=>{const a=t*f.sp+f.ph;const o=f.o;
+    if(f.kind==='bf'){o.position.set(f.cx+Math.sin(a)*f.rad,f.h+Math.sin(a*2.3)*.35,f.cz+Math.cos(a*1.3)*f.rad);o.rotation.y=-a+Math.PI;const w=Math.sin(t*14+f.ph)*.8;o.userData.l.rotation.z=w;o.userData.r.rotation.z=-w;}
+    else{o.position.set(f.cx+Math.sin(a)*f.rad,f.h+Math.sin(a*3)*.2,f.cz+Math.cos(a)*f.rad);o.rotation.y=-a;const w=Math.sin(t*50+f.ph)*.6;o.userData.l.rotation.z=w;o.userData.r.rotation.z=-w;}});
+  if(beeTarget){const b=beeTarget,a=t*1.6;qbee.position.set(b.x+Math.sin(a)*.5,1.6+Math.sin(a*2)*.15,b.z+Math.cos(a)*.5);qbee.rotation.y=-a;const w=Math.sin(t*50)*.6;qbee.userData.l.rotation.z=w;qbee.userData.r.rotation.z=-w;qbeeGlow.scale.setScalar(1+Math.sin(t*4)*.12);}
+  // غبار الطلع حول الزهرة
+  {const s=slots.find(q=>q.stage===3)||slots[3];const a=pollen.pos;for(let i=0;i<pollen.n;i++){const d=pollen.sd[i];const ph=(t*.25+d[2])%1;a[i*3]=s.x+Math.sin(d[0]+t*.6)*d[1]*1.3;a[i*3+1]=.5+ph*2.4;a[i*3+2]=s.z+Math.cos(d[0]+t*.6)*d[1]*1.3;}pollen.p.geometry.attributes.position.needsUpdate=true;}
+  // الشعاع
+  const tg=targetInfo();
+  if(tg&&started){beacon.visible=true;bring.visible=true;beacon.position.set(tg.x,4.5,tg.z);bring.position.set(tg.x,.12,tg.z);bring.scale.setScalar(1+Math.sin(t*4)*.12);beacon.material.opacity=.22+Math.sin(t*3)*.07;}
+  else{beacon.visible=false;bring.visible=false;}
+  // العلامات
+  slots.forEach(s=>{const vis=place(s.el,s.v);const d=Math.hypot(P.x-s.x,P.z-s.z);s.el.classList.toggle('near',vis&&d<9);if(!started||cardOpen)s.el.style.display='none';});
+  if(!beeHs.hidden&&beeTarget){tmp.set(qbee.position.x,qbee.position.y+.9,qbee.position.z);const ok=place(beeHs,tmp);if(!started||cardOpen)beeHs.style.display='none';}
+  // سهم الاتجاه
+  if(tg&&started){const dx=tg.x-P.x,dz=tg.z-P.z;const bear=Math.atan2(dx,-dz);let rel=((bear-P.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;$('#arrow').style.transform=`rotate(${rel}rad)`;$('#dist').textContent=Math.round(Math.hypot(dx,dz))+' م';$('#dir').style.display='';}
+  else $('#dir').style.display='none';
+  updateAct();updateTip();
+  mapT+=dt;if(mapT>.05){mapT=0;drawMap(t,tg);}
   renderer.render(scene,cam);
 }
-loop();
-window.__t={tapStage,openBee,startChallenge,chTap,get mode(){return mode}};
+// ---------- الخريطة الصغيرة ----------
+const mc=$('#map'),mg=mc.getContext('2d');
+function drawMap(t,tg){
+  const W=224,c=W/2,sc=c/18.5;
+  mg.clearRect(0,0,W,W);mg.save();mg.beginPath();mg.arc(c,c,c,0,TAU);mg.clip();
+  mg.fillStyle='#6bb35a';mg.fillRect(0,0,W,W);
+  mg.strokeStyle='#ecd9a6';mg.lineWidth=9;mg.beginPath();mg.arc(c,c,R*sc,0,TAU);mg.stroke();
+  for(let i=0;i<6;i++){const a=i/6*TAU;mg.lineWidth=5;mg.beginPath();mg.moveTo(c+Math.sin(a)*3*sc,c-Math.cos(a)*3*sc);mg.lineTo(c+Math.sin(a)*(R-1.6)*sc,c-Math.cos(a)*(R-1.6)*sc);mg.stroke();}
+  mg.fillStyle='#4fb3e8';mg.beginPath();mg.arc(c,c,2.1*sc,0,TAU);mg.fill();
+  mg.strokeStyle='#2f6b3a';mg.lineWidth=10;mg.beginPath();mg.arc(c,c,17.6*sc,0,TAU);mg.stroke();
+  slots.forEach(s=>{const x=c+s.x*sc,y=c+s.z*sc;const done=mode==='explore'?seen.has(s.stage):!!s.done;mg.fillStyle=done?'#f2b705':'#fff';mg.beginPath();mg.arc(x,y,9,0,TAU);mg.fill();mg.strokeStyle='#2f6b3a';mg.lineWidth=3;mg.stroke();
+    mg.fillStyle='#2a2000';mg.font='bold 13px sans-serif';mg.textAlign='center';mg.textBaseline='middle';mg.fillText(mode==='challenge'&&!s.done?'?':String(s.stage+1),x,y+1);});
+  if(tg){const x=c+tg.x*sc,y=c+tg.z*sc;mg.strokeStyle='#d4587a';mg.lineWidth=4;mg.beginPath();mg.arc(x,y,13+Math.sin(t*5)*3,0,TAU);mg.stroke();}
+  if(beeTarget&&!beeDone){mg.font='18px sans-serif';mg.fillText('🐝',c+beeTarget.x*sc,c+beeTarget.z*sc);}
+  // اللاعب
+  mg.save();mg.translate(c+P.x*sc,c+P.z*sc);mg.rotate(P.yaw);mg.fillStyle='#d4587a';mg.strokeStyle='#fff';mg.lineWidth=3;mg.beginPath();mg.moveTo(0,-12);mg.lineTo(8,8);mg.lineTo(0,4);mg.lineTo(-8,8);mg.closePath();mg.fill();mg.stroke();mg.restore();
+  mg.restore();
+}
+// واجهة اختبار
+window.__t={P,slots,arrive,openBee,startChallenge,chPick,get mode(){return mode},get seen(){return seen},set started(v){started=v},go(x,z,yaw){P.x=x;P.z=z;if(yaw!=null)P.yaw=yaw;P.vx=P.vz=0;},skipIntro(){$('#intro').hidden=true;started=true;refreshMission();updateLabels();}};
+refreshMission();updateLabels();
+frame();
 </script></body></html>
